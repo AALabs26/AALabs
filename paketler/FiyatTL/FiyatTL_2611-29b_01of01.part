@@ -1,14 +1,20 @@
 // ==UserScript==
 // @name         AALabs Fiyat TL
+// @name:tr      USD to TL
+// @name:en      USD to TL
 // @namespace    aalabs
-// @version      0.9.0
-// @description  Amazon ve Steam'de yabancı para birimli fiyatların yanına güncel kurla TL karşılığını kırmızı kutuda yazar (beta).
+// @version      26.11.29.2
+// @description  Amazon ve Steam'de yabancı para birimli fiyatların yanına güncel kurla TL karşılığını kırmızı kutuda yazar; turkiye.gov.tr kur sayfasında seçili satırları vurgular (beta).
 // @match        https://www.amazon.com/*
 // @match        https://www.amazon.de/*
 // @match        https://www.amazon.co.uk/*
 // @match        https://store.steampowered.com/*
 // @match        https://steamcommunity.com/market/*
-// @icon         data:image/png;base64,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
+// @match        https://www.turkiye.gov.tr/doviz-kurlari*
+// @match        https://turkiye.gov.tr/doviz-kurlari*
+// @updateURL    http://127.0.0.1:47815/u/AALabs.FiyatTL.user.js
+// @downloadURL  http://127.0.0.1:47815/u/AALabs.FiyatTL.user.js
+// @icon         data:image/png;base64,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
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
@@ -22,7 +28,7 @@
 // @aalabs-ikon  TRY
 // ==/UserScript==
 
-/* AALabs Fiyat TL (TRY) — app-lab v02.02 · oturum x8kvn
+/* USD to TL (TRY; @name AALabs Fiyat TL korunur: GM deposu ona bağlı) — app-lab · oturum x8kvn · 2611-16a: TCMB Döviz (DVZ) birleşti
  * Tasarım kapısı: yerleşim A (kutu fiyatın yanında, fiyat boyunda) · ikon TRY · sağ altta düğme ·
  * eklenenler: tıklayınca kopyala, üstü çizili fiyat, fiyat aralığı, sepet toplamı, alt sınır.
  * Kur: TCMB today.xml (döviz satış / efektif satış) ya da ECB (Frankfurter). Kuruş gizli, tutar yukarı yuvarlanır.
@@ -30,8 +36,12 @@
 (function () {
   'use strict';
 
-  const SURUM = '0.9.0';
+  const SURUM = '2611-29b';
   const KOD = 'TRY';
+  // Elle seçilmiş ikon (C1, 2026-11-29): üçe bölünmüş kare, kırmızı ₺ · yeşil $ · mavi €. @icon ile aynı resim; düğme ve başlıkta kullanılır.
+  let IKON = '';
+  try { IKON = (typeof GM_info === 'object' && GM_info && GM_info.script && GM_info.script.icon) || ''; } catch (_h) { IKON = ''; }
+  const ikonEl = (boy, sinif) => IKON ? el('img', { class: sinif, src: IKON, alt: '', 'aria-hidden': 'true', width: String(boy), height: String(boy) }) : el('span', { class: sinif + ' harf', 'aria-hidden': 'true' }, KOD); // @icon okunamazsa harf
   const ONEK = 'aalabs-try';
   const BIRIMLER = ['USD', 'EUR', 'GBP'];
   const SITELER = ['amazon.com', 'amazon.de', 'amazon.co.uk', 'store.steampowered.com', 'steamcommunity.com/market'];
@@ -44,8 +54,17 @@
   // ---------- Metinler (iki dil zorunlu; anahtarlar iki dilde aynı) ----------
   const METIN = {
     tr: {
-      ad: 'AALabs Fiyat TL', ayarlar: 'Ayarlar', kapat: 'Kapat', ara: 'Ayarlarda ara…', aramaYok: 'Eşleşen ayar yok.',
-      grupOrtak: 'ORTAK',
+      ad: 'USD to TL', ayarlar: 'Ayarlar', kapat: 'Kapat', ara: 'Ayarlarda ara…', aramaYok: 'Eşleşen ayar yok.',
+      grupOrtak: 'ORTAK', grupFiyat: 'FİYAT SİTELERİNDE', grupTcmb: 'TCMB KUR SAYFASI', bVurgu: 'Satır vurgusu',
+      tAcikNot: 'turkiye.gov.tr/doviz-kurlari sayfasında çalışır.', tAcik2: 'Kur sayfasında satırları vurgula',
+      tBicim: 'Vurgu biçimi', tBicimZemin: 'Kalın + renkli zemin', tBicimCizgi: 'Kalın + sol kenarda renkli çizgi', tBicimKalin: 'Yalnız kalın (renksiz)',
+      tPara: 'Vurgulanan para birimleri', tParaBos: 'Liste boş. Aşağıdan para birimi ekle.', tRenk: 'Renk', tYukari: 'Yukarı', tCikar: 'Çıkar',
+      tEkle: 'Ekle', tEkleEtiket: 'Para birimi ekle', tEkleTabloYok: 'Kur tablosu bu sayfada yok. Eklemek için kur sayfasında aç.', tEkleHepsi: 'Tablodaki bütün para birimleri listede.',
+      tBasa: 'Vurgulu satırlar en üste', tKopya: 'Kura tıklayınca kopyala', tKopyaSutun: 'Kopyalanan değer', tOndalik: 'Ondalık ayırıcı',
+      tOndalikVirgul: 'Virgül (49,3681)', tOndalikNokta: 'Nokta (49.3681)',
+      tSatirIpucu: (s) => `Tıkla: ${s} kurunu kopyala`, tDegerYok: (s) => `${s} değeri yok; kopyalanmadı.`,
+      tasimaBaslik: 'DVZ ayarları alındı', tasimaMetin: (n, k) => `${n} para birimi ve renkler taşındı. Ayarlar artık ${k} ile açılır. DVZ'yi Tampermonkey'den kaldırabilirsin.`, tamam: 'Tamam',
+      tTcmb: 'Kur sayfası', tTabloVar: 'tablo bulundu', tTabloYok: 'tablo yok', tDvz: 'DVZ taşıma',
       bKur: 'Kur', bBirim: 'Para birimleri', bSite: 'Siteler', bGorunum: 'Görünüm',
       bGenel: 'Genel', bKisayol: 'Klavye kısayolları', bTani: 'Tanı', bHakkinda: 'Hakkında',
       kurKaynagi: 'Kur kaynağı', k_tcmb: 'TCMB döviz satış', k_tcmbEfektif: 'TCMB efektif satış', k_ecb: 'ECB (Frankfurter)',
@@ -65,13 +84,13 @@
       kisayolGecersiz: 'Bu tuş kullanılamaz. Ctrl ya da Alt ile bir harf seç.', kisayolSifirla: 'Varsayılan',
       taniBaslik: 'Durum', raporuKopyala: 'Raporu kopyala', raporKopyalandi: 'Rapor kopyalandı.',
       surum: 'Sürüm', yedek: 'Yedek', disaAktar: 'Ayarları dışa aktar', iceAktar: 'Ayarları içe aktar',
-      iceAktarildi: 'Ayarlar içe aktarıldı.', iceAktarHata: 'Dosya okunamadı. AALabs Fiyat TL yedeği mi?',
-      sifirla: 'Bu bölümü sıfırla', hakkindaNot: 'Amazon ve Steam fiyatlarının yanına TL karşılığını yazar. Kur kaynağı ve saat kutunun üstüne gelince görünür.',
+      iceAktarildi: 'Ayarlar içe aktarıldı.', iceAktarHata: 'Dosya okunamadı. USD to TL yedeği mi?',
+      sifirla: 'Bu bölümü sıfırla', hakkindaNot: 'Amazon ve Steam fiyatlarının yanına TL karşılığını yazar. Kur kaynağı ve saat kutunun üstüne gelince görünür. TCMB kur sayfasında seçili satırları vurgular (eski TCMB Döviz).',
       eskiKur: 'eski kur', kopyalandi: n => 'Kopyalandı: ' + n, kopyalanamadi: 'Kopyalanamadı',
       ipucu: (b, k, kaynak, saat, ek) => `1 ${b} = ${k} TL · ${kaynak} · ${saat}` + (ek ? ` · ek pay %${ek}` : ''),
       etiket: (t) => `Türk lirası karşılığı yaklaşık ${t}. Kopyalamak için tıkla.`,
       menuAyarlar: 'Ayarlar (A)', menuTema: 'Tema: sayfa / açık / koyu (T)', menuDil: 'Language: English (L)',
-      dugmeEtiket: 'Fiyat TL ayarları', dugmeUyari: 'Kur alınamadı. Ayrıntı için Tanı bölümüne bak.',
+      dugmeEtiket: 'USD to TL ayarları', dugmeUyari: 'Kur alınamadı. Ayrıntı için Tanı bölümüne bak.',
       dilDugme: 'EN', temaDugme: 'Tema',
       tKur: 'Kur', tSite: 'Bu site', tSecici: 'Fiyat öğeleri', tKutu: 'Gösterilen kutu', tAtlanan: 'Atlanan',
       tIstek: 'Son istek', tAcik: 'açık', tKapali: 'kapalı', tBekliyor: 'bekliyor',
@@ -80,8 +99,17 @@
       kurHataNot: (n) => `Kur alınamadı (${n}). İnternet bağlantısını denetle ya da başka kur kaynağı seç, sonra Şimdi yenile'ye bas.`
     },
     en: {
-      ad: 'AALabs Fiyat TL', ayarlar: 'Settings', kapat: 'Close', ara: 'Search settings…', aramaYok: 'No matching setting.',
-      grupOrtak: 'COMMON',
+      ad: 'USD to TL', ayarlar: 'Settings', kapat: 'Close', ara: 'Search settings…', aramaYok: 'No matching setting.',
+      grupOrtak: 'COMMON', grupFiyat: 'ON PRICE SITES', grupTcmb: 'CBRT RATES PAGE', bVurgu: 'Row highlight',
+      tAcikNot: 'Runs on turkiye.gov.tr/doviz-kurlari.', tAcik2: 'Highlight rows on the rates page',
+      tBicim: 'Highlight style', tBicimZemin: 'Bold + coloured background', tBicimCizgi: 'Bold + coloured left line', tBicimKalin: 'Bold only (no colour)',
+      tPara: 'Highlighted currencies', tParaBos: 'The list is empty. Add a currency below.', tRenk: 'Colour', tYukari: 'Up', tCikar: 'Remove',
+      tEkle: 'Add', tEkleEtiket: 'Add currency', tEkleTabloYok: 'No rate table on this page. Open Settings on the rates page to add.', tEkleHepsi: 'Every currency in the table is already listed.',
+      tBasa: 'Highlighted rows on top', tKopya: 'Click a rate to copy', tKopyaSutun: 'Value to copy', tOndalik: 'Decimal separator',
+      tOndalikVirgul: 'Comma (49,3681)', tOndalikNokta: 'Point (49.3681)',
+      tSatirIpucu: (s) => `Click: copy the ${s} rate`, tDegerYok: (s) => `No ${s} value; nothing copied.`,
+      tasimaBaslik: 'DVZ settings imported', tasimaMetin: (n, k) => `${n} currencies and colours moved. Settings now open with ${k}. You can remove DVZ in Tampermonkey.`, tamam: 'OK',
+      tTcmb: 'Rates page', tTabloVar: 'table found', tTabloYok: 'no table', tDvz: 'DVZ migration',
       bKur: 'Rate', bBirim: 'Currencies', bSite: 'Sites', bGorunum: 'Appearance',
       bGenel: 'General', bKisayol: 'Keyboard shortcuts', bTani: 'Diagnostics', bHakkinda: 'About',
       kurKaynagi: 'Rate source', k_tcmb: 'CBRT FX selling', k_tcmbEfektif: 'CBRT banknote selling', k_ecb: 'ECB (Frankfurter)',
@@ -101,13 +129,13 @@
       kisayolGecersiz: 'This key cannot be used. Pick a letter with Ctrl or Alt.', kisayolSifirla: 'Default',
       taniBaslik: 'Status', raporuKopyala: 'Copy report', raporKopyalandi: 'Report copied.',
       surum: 'Version', yedek: 'Backup', disaAktar: 'Export settings', iceAktar: 'Import settings',
-      iceAktarildi: 'Settings imported.', iceAktarHata: 'Could not read the file. Is it an AALabs Fiyat TL backup?',
-      sifirla: 'Reset this section', hakkindaNot: 'Shows the TL equivalent next to Amazon and Steam prices. Hover the box to see the rate source and time.',
+      iceAktarildi: 'Settings imported.', iceAktarHata: 'Could not read the file. Is it a USD to TL backup?',
+      sifirla: 'Reset this section', hakkindaNot: 'Shows the TL equivalent next to Amazon and Steam prices. Hover the box to see the rate source and time. Highlights chosen rows on the CBRT rates page (formerly TCMB Döviz).',
       eskiKur: 'old rate', kopyalandi: n => 'Copied: ' + n, kopyalanamadi: 'Copy failed',
       ipucu: (b, k, kaynak, saat, ek) => `1 ${b} = ${k} TL · ${kaynak} · ${saat}` + (ek ? ` · fee ${ek}%` : ''),
       etiket: (t) => `About ${t} in Turkish lira. Click to copy.`,
       menuAyarlar: 'Settings (S)', menuTema: 'Theme: page / light / dark (T)', menuDil: 'Dil: Türkçe (L)',
-      dugmeEtiket: 'Fiyat TL settings', dugmeUyari: 'Could not fetch the rate. See Diagnostics.',
+      dugmeEtiket: 'USD to TL settings', dugmeUyari: 'Could not fetch the rate. See Diagnostics.',
       dilDugme: 'TR', temaDugme: 'Theme',
       tKur: 'Rate', tSite: 'This site', tSecici: 'Price elements', tKutu: 'Boxes shown', tAtlanan: 'Skipped',
       tIstek: 'Last request', tAcik: 'on', tKapali: 'off', tBekliyor: 'waiting',
@@ -128,13 +156,252 @@
     bellek[ad] = deger;
   }
 
+  // ---------- TCMB kur sayfası (DVZ'den taşındı, 2611-16a) ----------
+  // turkiye.gov.tr/doviz-kurlari: ana kur tablosunda seçili para birimlerinin satırlarını vurgular.
+  // Ayarlar ayar.tcmb altında. DVZ köprü sürümü ayarlarını localStorage'a bırakır; burada bir kez alınır.
+  const TCMB_SAYFA = location.hostname.replace(/^www\./, '') === 'turkiye.gov.tr' && location.pathname.startsWith('/doviz-kurlari');
+  const TO = `${ONEK}-tcmb`;                    // sayfa sınıf/öznitelik öneki
+  const DVZ_KOPRU = 'aalabs-dvz-tasima';        // DVZ köprü sürümünün bıraktığı ayar (localStorage)
+  const DVZ_ALINDI = 'aalabs-dvz-tasima-alindi'; // DVZ'ye "artık yazma" işareti (localStorage)
+  // TOKEN-BASLA (aalabs-tema.css 1.4.1; DVZ 2.2.0 ile aynı satır tonları)
+  const TT = {
+    acik: { metin: '#17252E', yuzey: '#FFFFFF', 'yesil-zemin': '#E4F5E8', 'yesil-cizgi': '#18763F', 'mavi-zemin': '#E5EBFA', 'mavi-cizgi': '#2456D6',
+      'kat-belge': '#6237C8', 'kat-gorsel': '#B0256C', 'kat-video': '#A8500F', 'kat-arsiv': '#7A5A00', 'kat-onemli': '#B4232B', 'kat-oyun': '#0B6E78',
+      'ton-oran': '14%', 'cizgi-acik': '0%', karisim: '#FFFFFF' },
+    koyu: { metin: '#E6ECF5', yuzey: '#161E2B', 'yesil-zemin': '#13301F', 'yesil-cizgi': '#4CC38A', 'mavi-zemin': '#1D2C4F', 'mavi-cizgi': '#86A8FF',
+      'kat-belge': '#6237C8', 'kat-gorsel': '#B0256C', 'kat-video': '#A8500F', 'kat-arsiv': '#7A5A00', 'kat-onemli': '#B4232B', 'kat-oyun': '#0B6E78',
+      'ton-oran': '28%', 'cizgi-acik': '45%', karisim: '#FFFFFF' }
+  };
+  // TOKEN-BITIR
+  const RENKLER = [
+    { kod: 'yesil', tr: 'Yeşil', en: 'Green' }, { kod: 'mavi', tr: 'Mavi', en: 'Blue' },
+    { kod: 'mor', tr: 'Mor', en: 'Purple', kat: 'kat-belge' }, { kod: 'pembe', tr: 'Pembe', en: 'Pink', kat: 'kat-gorsel' },
+    { kod: 'turuncu', tr: 'Turuncu', en: 'Orange', kat: 'kat-video' }, { kod: 'hardal', tr: 'Hardal', en: 'Mustard', kat: 'kat-arsiv' },
+    { kod: 'kirmizi', tr: 'Kırmızı', en: 'Red', kat: 'kat-onemli' }, { kod: 'turkuaz', tr: 'Turkuaz', en: 'Teal', kat: 'kat-oyun' }
+  ];
+  const RENK_KODLARI = RENKLER.map(r => r.kod);
+  const BICIMLER = ['zemin', 'cizgi', 'kalin'];
+  const TCMB_VARSAYILAN = () => ({
+    acik: true, bicim: 'zemin', basa: true,
+    para: [{ ad: 'ABD DOLARI', renk: 'yesil' }, { ad: 'EURO', renk: 'mavi' }],
+    kopya: { acik: true, sutun: 2, ondalik: 'virgul' }
+  });
+  const normal = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim().toLocaleUpperCase('tr-TR');
+  const paraAdi = hucre => normal(hucre && hucre.textContent).replace(/^\d+\s+/, ''); // "1 ABD DOLARI" → "ABD DOLARI"
+
+  // Ham değer (kayıt ya da DVZ ayarı) → temiz tcmb nesnesi; bozuk alan varsayılana döner. DVZ'nin ayarDogrula'sıyla aynı kurallar.
+  function tcmbDuzelt(ham) {
+    const a = TCMB_VARSAYILAN();
+    if (!ham || typeof ham !== 'object' || Array.isArray(ham)) return a;
+    if (typeof ham.acik === 'boolean') a.acik = ham.acik;
+    if (BICIMLER.includes(ham.bicim)) a.bicim = ham.bicim;
+    if (typeof ham.basa === 'boolean') a.basa = ham.basa;
+    if (Array.isArray(ham.para)) {
+      const goruldu = new Set();
+      a.para = ham.para.slice(0, 200).filter(p => p && typeof p.ad === 'string' && normal(p.ad) && p.ad.length <= 60)
+        .map(p => ({ ad: normal(p.ad), renk: RENK_KODLARI.includes(p.renk) ? p.renk : 'mavi' }))
+        .filter(p => !goruldu.has(p.ad) && goruldu.add(p.ad))
+        .slice(0, 30);
+    }
+    if (ham.kopya && typeof ham.kopya === 'object') {
+      if (typeof ham.kopya.acik === 'boolean') a.kopya.acik = ham.kopya.acik;
+      if ([1, 2, 3, 4].includes(ham.kopya.sutun)) a.kopya.sutun = ham.kopya.sutun;
+      if (['virgul', 'nokta'].includes(ham.kopya.ondalik)) a.kopya.ondalik = ham.kopya.ondalik;
+    }
+    return a;
+  }
+
+  // DVZ köprüsü: DVZ'nin bıraktığı ayarı bir kez al. Dönüş: alınan özet ya da null.
+  function dvzKoprusuOku() {
+    if (!TCMB_SAYFA || oku('dvzAlindi', '')) return null;
+    let ham = null;
+    try { ham = localStorage.getItem(DVZ_KOPRU); } catch (_h) { return null; }
+    if (!ham) return null;
+    let j = null;
+    try { j = JSON.parse(ham); } catch (_h) { j = null; }
+    if (!j || j.uygulama !== 'AALabs.TCMBDovizBold' || !j.ayar || typeof j.ayar !== 'object') return null;
+    const d = j.ayar;
+    const zaman = new Date().toISOString();
+    // Kullanıcı Satır vurgusu'nu burada zaten değiştirdiyse (DVZ güncellemesi sonra geldi) onun ayarı korunur.
+    const al = !oku('tcmbDegisti', false);
+    // DVZ ayarı: bicim, basa, para, kopya (dil/tema/kısayol USD to TL'de ortak, taşınmaz)
+    if (al) { ayar.tcmb = tcmbDuzelt({ acik: true, bicim: d.bicim, basa: d.basa, para: d.para, kopya: d.kopya }); ayar = ayarDuzelt(ayar); ayarKaydet(); }
+    yaz('dvzAlindi', zaman);
+    if (oku('dvzAlindi', '') !== zaman) return null;    // kalıcı yazılamadı: köprü silinmez, sonraki açılışta yeniden denenir
+    try { localStorage.removeItem(DVZ_KOPRU); localStorage.setItem(DVZ_ALINDI, zaman); } catch (_h) { /* yok */ }
+    return al ? { para: ayar.tcmb.para.length, surum: String(j.surum || '?') } : null;
+  }
+
+  // Ana kur tablosu: başlığında "Döviz Alış" olan tablo. Çapraz kurlarda bu başlık yok.
+  function anaTablolar() {
+    return [...document.querySelectorAll('table')].filter(t => [...t.querySelectorAll('th')].some(th => normal(th.textContent) === 'DÖVİZ ALIŞ'));
+  }
+  const govdeSatirlari = tablo => [...tablo.querySelectorAll('tbody tr')];
+  function sutunAdi(sira) {
+    const t = anaTablolar()[0];
+    const th = t && t.querySelectorAll('thead th, tr th')[sira];
+    return th ? th.textContent.trim() : ['', 'Döviz Alış', 'Döviz Satış', 'Efektif Alış', 'Efektif Satış'][sira];
+  }
+  // "rgb(…)", "rgba(…)", "color(srgb …)" → [r, g, b, a] (0–255); çözülemezse null
+  function zeminRengi(deger) {
+    let x = String(deger).match(/^rgba?\(([^)]+)\)/);
+    if (x) { const [r, g, b, a = 1] = x[1].split(/[ ,/]+/).filter(Boolean).map(Number); return [r, g, b, a]; }
+    x = String(deger).match(/^color\(srgb ([^)]+)\)/);
+    if (x) { const [r, g, b, a = 1] = x[1].split(/[ /]+/).filter(Boolean).map(Number); return [r * 255, g * 255, b * 255, a]; }
+    return null;
+  }
+  // Sayfa zemini koyuysa satırlar koyu tonlarla çizilir. Betiğin boyadığı satır ölçülmez.
+  function tcmbSayfaTemasi() {
+    const t = anaTablolar()[0];
+    let o = (t && (t.querySelector(`tbody tr:not(.${TO}-satir) td`) || t)) || document.body;
+    for (; o && o.nodeType === 1; o = o.parentElement) {
+      const renk = zeminRengi(getComputedStyle(o).backgroundColor);
+      if (!renk || renk[3] < 0.5) continue;
+      const [r, g, b] = renk;
+      return (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255 < 0.45 ? 'koyu' : 'acik';
+    }
+    const sema = getComputedStyle(document.documentElement).colorScheme || '';
+    return /dark/.test(sema) && !/light/.test(sema) ? 'koyu' : 'acik';
+  }
+  function tcmbStiliEkle() {
+    const yer = document.head || document.documentElement;
+    if (!yer || document.getElementById(`${TO}-stil`)) return;
+    const o = `${TO}-`;
+    const degisken = (tema) => Object.entries(TT[tema]).map(([k, v]) => `--${o}${k}: ${v};`).join(' ');
+    const renkKurali = RENKLER.map(r => {
+      const z = r.kat ? `color-mix(in srgb, var(--${o}${r.kat}) var(--${o}ton-oran), var(--${o}yuzey))` : `var(--${o}${r.kod}-zemin)`;
+      const c = r.kat ? `color-mix(in srgb, var(--${o}${r.kat}), var(--${o}karisim) var(--${o}cizgi-acik))` : `var(--${o}${r.kod}-cizgi)`;
+      return `tr.${TO}-satir[data-${TO}-renk="${r.kod}"] { --${o}z: ${z}; --${o}c: ${c}; }`;
+    }).join('\n');
+    const s = document.createElement('style');
+    s.id = `${TO}-stil`;
+    s.textContent = `
+html[data-${TO}-tema="acik"] { ${degisken('acik')} }
+html[data-${TO}-tema="koyu"] { ${degisken('koyu')} }
+${renkKurali}
+tr.${TO}-satir > td, tr.${TO}-satir > th { font-weight: 700 !important; }
+html[data-${TO}-bicim="zemin"] tr.${TO}-satir > td { background: var(--${o}z) !important; color: var(--${o}metin) !important; }
+html[data-${TO}-bicim="cizgi"] tr.${TO}-satir > td:first-child { border-left: 4px solid var(--${o}c) !important; }
+html[data-${TO}-kopya="acik"] tr.${TO}-satir { cursor: copy; }`;
+    yer.appendChild(s);
+  }
+
+  let tcmbTani = { tablo: false, bulunan: new Set() };
+  const oznitelik = (e, ad, deger) => { if (e.getAttribute(ad) !== deger) e.setAttribute(ad, deger); };
+  const ilkSira = new WeakMap(); // sitenin ilk sırası ada göre: site satırı yeniden üretse de sıra bozulmaz
+  function siraKaydi(tablo) {
+    let kayit = ilkSira.get(tablo);
+    if (!kayit) { kayit = new Map(); ilkSira.set(tablo, kayit); }
+    for (const tr of govdeSatirlari(tablo)) { const ad = paraAdi(tr.cells[0]); if (ad && !kayit.has(ad)) kayit.set(ad, kayit.size); }
+    return kayit;
+  }
+  function tcmbIsle() {
+    if (!TCMB_SAYFA) return;
+    const kok = document.documentElement;
+    const t = ayar.tcmb;
+    const renkler = new Map(t.acik ? t.para.map(p => [p.ad, p.renk]) : []);
+    oznitelik(kok, `data-${TO}-bicim`, t.bicim);
+    oznitelik(kok, `data-${TO}-kopya`, t.acik && t.kopya.acik ? 'acik' : 'kapali');
+    const tablolar = anaTablolar();
+    const yeni = { tablo: tablolar.length > 0, bulunan: new Set() };
+    if (yeni.tablo) oznitelik(kok, `data-${TO}-tema`, tcmbSayfaTemasi());
+    const ipucu = m('tSatirIpucu')(sutunAdi(t.kopya.sutun));
+    for (const tablo of tablolar) {
+      siraKaydi(tablo);
+      govdeSatirlari(tablo).forEach(tr => {
+        const ad = paraAdi(tr.cells[0]);
+        const renk = renkler.get(ad);
+        if (renk) yeni.bulunan.add(ad);
+        if (tr.classList.contains(`${TO}-satir`) !== Boolean(renk)) tr.classList.toggle(`${TO}-satir`, Boolean(renk));
+        if (renk) oznitelik(tr, `data-${TO}-renk`, renk);
+        else if (tr.hasAttribute(`data-${TO}-renk`)) tr.removeAttribute(`data-${TO}-renk`);
+        // Sitenin kendi title'ı saklanır, vurgu kalkınca geri konur.
+        const saklanan = `data-${TO}-ipucu`;
+        if (renk && t.kopya.acik) {
+          if (!tr.hasAttribute(saklanan)) tr.setAttribute(saklanan, tr.getAttribute('title') || '');
+          if (tr.title !== ipucu) tr.title = ipucu;
+        } else if (tr.hasAttribute(saklanan)) {
+          const eski = tr.getAttribute(saklanan);
+          if (eski) tr.setAttribute('title', eski); else tr.removeAttribute('title');
+          tr.removeAttribute(saklanan);
+        }
+      });
+      tcmbSirala(tablo);
+    }
+    tcmbTani = yeni;
+  }
+  // Başa al açıksa vurgulu satırlar liste sırasıyla en üste; kapalıysa sitenin ilk sırası. Sıra doğruysa DOM'a dokunmaz.
+  function tcmbSirala(tablo) {
+    const govde = tablo.tBodies[0];
+    if (!govde) return;
+    const satirlar = [...govde.rows];
+    const kayit = siraKaydi(tablo);
+    const sira = tr => { const n = kayit.get(paraAdi(tr.cells[0])); return n === undefined ? Infinity : n; };
+    let hedef = satirlar.map((tr, i) => [tr, i]).sort((a, b) => (sira(a[0]) - sira(b[0])) || (a[1] - b[1])).map(x => x[0]);
+    if (ayar.tcmb.acik && ayar.tcmb.basa) {
+      const ust = [];
+      for (const p of ayar.tcmb.para) { const tr = hedef.find(x => paraAdi(x.cells[0]) === p.ad); if (tr && !ust.includes(tr)) ust.push(tr); }
+      hedef = [...ust, ...hedef.filter(x => !ust.includes(x))];
+    }
+    if (hedef.every((tr, i) => tr === satirlar[i])) return;
+    hedef.forEach(tr => govde.appendChild(tr));
+  }
+  // Çift tık seçim içindir: kopyalama 250 ms bekler, ikinci tık gelirse iptal olur.
+  let tcmbKopyaZamani = 0;
+  function tcmbTiklandi(e) {
+    const t = ayar.tcmb;
+    if (!t.acik || !t.kopya.acik) return;
+    const hedef = e.target;
+    if (!hedef || !hedef.closest) return;
+    const tr = hedef.closest(`tr.${TO}-satir`);
+    if (!tr || hedef.closest('a, button, input, select, textarea, label')) return;
+    clearTimeout(tcmbKopyaZamani);
+    if (e.detail > 1) return;
+    tcmbKopyaZamani = setTimeout(() => {
+      if (String(window.getSelection ? window.getSelection() : '').trim()) return;
+      const hucre = tr.cells[t.kopya.sutun];
+      if (!hucre) return;
+      if (!(parseFloat(hucre.textContent) > 0)) { tost(m('tDegerYok')(sutunAdi(t.kopya.sutun))); return; }
+      const s = String(hucre.textContent).trim();
+      const deger = t.kopya.ondalik === 'virgul' ? s.replace('.', ',') : s;
+      panoyaYaz(deger).then(() => tost(m('kopyalandi')(deger)), () => tost(m('kopyalanamadi')));
+    }, 250);
+  }
+  let tcmbBekliyor = false;
+  function tcmbIzle() {
+    if (tcmbBekliyor) return;
+    tcmbBekliyor = true;
+    requestAnimationFrame(() => { tcmbBekliyor = false; tcmbIsle(); });
+  }
+  // Taşıma bildirimi: kapatılana kadar kalır (tost 2 sn'de kaybolur, bu okunmalı).
+  function tasimaBildirimi(ozet) {
+    arayuzKur(); if (!UI) return;
+    const kart = el('div', { class: 'bildirim', role: 'status', id: `${ONEK}-tasima` },
+      el('b', null, m('tasimaBaslik')),
+      el('span', null, m('tasimaMetin')(ozet.para, kisayolGoster(ayar.kisayol))),
+      el('button', { class: 'dug', type: 'button', on: { click: () => kart.remove() } }, m('tamam')));
+    UI.sar.append(kart);
+  }
+  function tcmbBaslat() {
+    if (!TCMB_SAYFA) return;
+    document.documentElement.setAttribute('data-aalabs-try', '1'); // belge başında kök yoksa burada
+    tcmbStiliEkle();
+    const ozet = dvzKoprusuOku();
+    tcmbIsle();
+    document.addEventListener('click', tcmbTiklandi, true);
+    new MutationObserver(tcmbIzle).observe(document.body, { childList: true, subtree: true });
+    if (ozet) tasimaBildirimi(ozet);
+  }
+  // DVZ köprü sürümü bu işareti görünce vurgusunu ve düğmesini kapatır (iki betik aynı satırı boyamasın).
+  if (TCMB_SAYFA) { try { document.documentElement.setAttribute('data-aalabs-try', '1'); } catch (_h) { /* yok */ } }
+
   // ---------- Ayarlar ----------
   const VARSAYILAN = {
     kaynak: 'tcmb', ekPay: 0,
     birimler: { USD: true, EUR: true, GBP: true },
     siteler: { 'amazon.com': true, 'amazon.de': true, 'amazon.co.uk': true, 'store.steampowered.com': true, 'steamcommunity.com/market': true },
     cizili: true, aralik: true, sepet: true, kopya: true, altSinir: 50, kurus: 'gizle',
-    tema: 'sayfa', dil: 'tr', olcek: 100, dugme: true, kisayol: 'Ctrl+Comma'
+    tema: 'sayfa', dil: 'tr', olcek: 100, dugme: true, kisayol: 'Ctrl+Comma', tcmb: TCMB_VARSAYILAN()
   };
   function ayarDuzelt(a) {
     const s = Object.assign({}, VARSAYILAN, a && typeof a === 'object' ? a : {});
@@ -150,6 +417,7 @@
     if (![90, 100, 110, 125].includes(Number(s.olcek))) s.olcek = 100;
     s.olcek = Number(s.olcek);
     if (!komboKanonikMi(s.kisayol)) s.kisayol = VARSAYILAN.kisayol;
+    s.tcmb = tcmbDuzelt(s.tcmb);
     return s;
   }
   let ayar = ayarDuzelt(oku('ayar', null));
@@ -676,7 +944,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none !important}
 .sar{--o:${ayar.olcek / 100};font-family:"Open Sans","Segoe UI",Roboto,Arial,sans-serif;font-size:13px;line-height:1.5;color:${c.metin}}
-.dugme{position:fixed;right:16px;bottom:16px;z-index:2147483645;width:32px;height:32px;border-radius:6px;border:0;background:${c.ana};
+.dugme{position:fixed;right:16px;bottom:16px;z-index:2147483645;width:32px;height:32px;border-radius:6px;border:0;background:transparent;
   color:${c.anaUzeri};font:600 10px "Open Sans","Segoe UI",Roboto,Arial,sans-serif;letter-spacing:.02em;cursor:pointer;display:grid;place-items:center;padding:0}
 .dugme:hover{background:${T.anaBasili}}
 .dugme:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid ${c.vurgu};outline-offset:2px}
@@ -686,7 +954,10 @@ dialog{border:1px solid ${c.kenar};border-radius:6px;padding:0;background:${c.yu
 dialog[open]{display:flex;flex-direction:column}
 dialog::backdrop{background:${T.perde}}
 .ust{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid ${c.ayirici};flex-wrap:wrap}
-.logo{width:24px;height:24px;border-radius:4px;background:${c.ana};color:${c.anaUzeri};display:grid;place-items:center;font-weight:600;font-size:8px;flex:none}
+.logo{width:24px;height:24px;border-radius:4px;display:block;flex:none}
+.dugme .resim{width:32px;height:32px;display:block;border-radius:6px}
+.harf{display:grid;place-items:center;background:${c.ana};color:${c.anaUzeri};font-weight:600;font-size:8px}
+.dugme .harf{width:32px;height:32px;border-radius:6px;font-size:10px}
 .baslik{font-weight:600;flex:1;min-width:120px}
 .arama{display:flex;align-items:center;gap:4px;height:24px;border:1px solid ${c.kenar};border-radius:4px;padding:0 6px;background:${c.zemin};color:${c.metin2}}
 .arama input{border:0;background:transparent;color:${c.metin};font:inherit;width:150px;outline:none}
@@ -719,6 +990,10 @@ input[type=number]{width:80px}
   max-height:200px;overflow:auto;user-select:text;overflow-wrap:anywhere}
 .tamam{color:${c.basari};font-weight:600}.hata{color:${c.hata};font-weight:600}.bekle{color:${c.uyari};font-weight:600}
 .kisayol{font-weight:700}
+.bildirim{position:fixed;right:16px;bottom:56px;z-index:2147483646;width:min(360px,calc(100vw - 32px));display:flex;flex-direction:column;gap:6px;align-items:flex-start;
+  background:${c.yuzey};color:${c.metin};border:1px solid ${c.ana};border-radius:6px;padding:10px 12px}
+.ornek{width:14px;height:14px;border-radius:3px;border:1px solid ${c.kenar};flex:none}
+.paraSatir{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.paraSatir .ad{flex:1;min-width:120px;font-weight:600}
 .tost{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:2147483647;background:${T.tostZemin};color:${T.tostYazi};
   padding:8px 14px;border-radius:4px;font-weight:600;white-space:nowrap;box-shadow:none}
 @media (max-width:560px){.govde{grid-template-columns:1fr}nav{border-right:0;border-bottom:1px solid ${c.ayirici};display:flex;flex-wrap:wrap;padding:4px}
@@ -727,12 +1002,13 @@ input[type=number]{width:80px}
 `);
   }
 
-  let bolum = 'kur', aramaMetni = '', kisayolDinle = false, sonOdak = null;
+  let bolum = TCMB_SAYFA ? 'vurgu' : 'kur', aramaMetni = '', kisayolDinle = false, sonOdak = null;
   const BOLUMLER = [
     { id: 'kur', grup: KOD, ad: 'bKur', ara: ['kurKaynagi', 'k_tcmb', 'k_tcmbEfektif', 'k_ecb', 'ekPay', 'sonGuncelleme', 'yenile'] },
     { id: 'birim', grup: KOD, ad: 'bBirim', ara: ['birimBaslik'] },
     { id: 'site', grup: KOD, ad: 'bSite', ara: ['siteBaslik'] },
     { id: 'gorunum', grup: KOD, ad: 'bGorunum', ara: ['neCevrilsin', 'o_cizili', 'o_aralik', 'o_sepet', 'o_kopya', 'altSinir', 'kurus'] },
+    { id: 'vurgu', grup: 'tcmb', ad: 'bVurgu', ara: ['tAcik2', 'tBicim', 'tPara', 'tBasa', 'tKopya', 'tOndalik', 'grupTcmb'] },
     { id: 'genel', grup: 'ortak', ad: 'bGenel', ara: ['tema', 'dil', 'olcek', 'dugme'] },
     { id: 'kisayol', grup: 'ortak', ad: 'bKisayol', ara: ['kisayolAyarlar'] },
     { id: 'tani', grup: 'ortak', ad: 'bTani', ara: ['taniBaslik', 'raporuKopyala'] },
@@ -751,7 +1027,7 @@ input[type=number]{width:80px}
     const kok = host.attachShadow({ mode: 'closed' });
     const stil = el('style');
     const sar = el('div', { class: 'sar' });
-    const dugme = el('button', { class: 'dugme', type: 'button', on: { click: ayarlarAc } }, KOD);
+    const dugme = el('button', { class: 'dugme', type: 'button', on: { click: ayarlarAc } }, ikonEl(32, 'resim'));
     const dialog = el('dialog', { 'aria-labelledby': `${ONEK}-baslik` });
     const tostEl = el('div', { class: 'tost', role: 'status', hidden: true });
     dialog.addEventListener('close', () => { kisayolDinle = false; if (sonOdak && sonOdak.focus) try { sonOdak.focus(); } catch (_h) { /* yok */ } });
@@ -798,9 +1074,11 @@ input[type=number]{width:80px}
   function panelYenile() { if (UI && UI.dialog.open) panelCiz(); }
 
   function degistir(fn, yenidenCiz) {
+    const tcmbOnce = JSON.stringify(ayar.tcmb);
     fn(); ayar = ayarDuzelt(ayar); ayarKaydet();
+    if (JSON.stringify(ayar.tcmb) !== tcmbOnce && !oku('tcmbDegisti', false)) yaz('tcmbDegisti', true);
     if (yenidenCiz) hepsiniYenidenCiz(); else panelYenile();
-    temaUygula(); menuKur();
+    temaUygula(); menuKur(); tcmbIsle();
     if (siteAcik()) kurAl(false); // kaynak ya da site değiştiyse yeni kur
   }
 
@@ -821,7 +1099,7 @@ input[type=number]{width:80px}
     aramaInput.addEventListener('input', (e) => { if (e.isComposing) return; aramaMetni = aramaInput.value; panelCiz(); });
     aramaInput.addEventListener('compositionend', () => { aramaMetni = aramaInput.value; panelCiz(); });
     const ust = el('div', { class: 'ust' },
-      el('div', { class: 'logo', 'aria-hidden': 'true' }, KOD),
+      ikonEl(24, 'logo'),
       el('span', { class: 'baslik', id: `${ONEK}-baslik` }, `${m('ad')} · ${m('ayarlar')}`),
       el('span', { class: 'arama' }, ikon('ara'), aramaInput),
       el('button', { class: 'dug', type: 'button', id: `${ONEK}-dil`, title: 'TR / EN', on: { click: () => degistir(() => { ayar.dil = ayar.dil === 'tr' ? 'en' : 'tr'; }, true) } }, ikon('dil'), m('dilDugme')),
@@ -832,7 +1110,7 @@ input[type=number]{width:80px}
     const nav = el('nav', { 'aria-label': m('ayarlar') });
     let sonGrup = '';
     gorunen.forEach(b => {
-      if (b.grup !== sonGrup) { nav.append(el('div', { class: 'grup' }, b.grup === 'ortak' ? m('grupOrtak') : KOD)); sonGrup = b.grup; }
+      if (b.grup !== sonGrup) { nav.append(el('div', { class: 'grup' }, b.grup === 'ortak' ? m('grupOrtak') : b.grup === 'tcmb' ? m('grupTcmb') : m('grupFiyat'))); sonGrup = b.grup; }
       nav.append(el('button', { type: 'button', id: `${ONEK}-nav-${b.id}`, 'aria-current': String(b.id === bolum), on: { click: () => { bolum = b.id; panelCiz(); } } }, m(b.ad)));
     });
     const icerik = el('div', { class: 'icerik' });
@@ -875,6 +1153,44 @@ input[type=number]{width:80px}
       ic.append(alan(m('altSinir'), alt, el('small', null, m('altSinirNot'))));
       ic.append(alan(m('kurus'), radyo('kurus', [['gizle', m('kurusGizle')], ['goster', m('kurusGoster')]], ayar.kurus, v => degistir(() => { ayar.kurus = v; }, true))));
       ic.append(el('div', null, el('button', { class: 'dug', type: 'button', on: { click: () => degistir(() => { ['cizili', 'aralik', 'sepet', 'kopya', 'altSinir', 'kurus'].forEach(k => { ayar[k] = VARSAYILAN[k]; }); }, true) } }, m('sifirla'))));
+    } else if (bolum === 'vurgu') {
+      const t = ayar.tcmb;
+      const tema = TT[temaSec()];
+      ic.append(alan(m('grupTcmb'), el('div', { class: 'satir' }, onay('t-acik', m('tAcik2'), t.acik, v => degistir(() => { ayar.tcmb.acik = v; }))), el('small', null, m('tAcikNot'))));
+      const liste = el('div', { class: 'liste' });
+      if (!t.para.length) liste.append(el('div', null, el('span', { class: 'not' }, m('tParaBos'))));
+      t.para.forEach((p, i) => {
+        const k = p.ad.replace(/[^A-Za-z0-9]/g, c => c.charCodeAt(0).toString(36)); // odak yer değiştirince aynı para biriminde kalır
+        const r = RENKLER.find(x => x.kod === p.renk) || RENKLER[1];
+        const renkSec = el('select', { id: `${ONEK}-t-renk-${k}`, 'aria-label': `${p.ad} · ${m('tRenk')}`, on: { change: (e) => degistir(() => { ayar.tcmb.para[i].renk = e.target.value; }) } },
+          RENKLER.map(x => el('option', { value: x.kod, selected: x.kod === p.renk }, x[ayar.dil])));
+        liste.append(el('div', { class: 'paraSatir' },
+          el('span', { class: 'ornek', 'aria-hidden': 'true', style: `background:${r.kat ? tema[r.kat] : tema[r.kod + '-cizgi']}` }),
+          el('span', { class: 'ad' }, p.ad), renkSec,
+          el('button', { class: 'dug', type: 'button', id: `${ONEK}-t-yukari-${k}`, disabled: i === 0, 'aria-label': `${p.ad} · ${m('tYukari')}`,
+            on: { click: () => degistir(() => { const a = ayar.tcmb.para; [a[i - 1], a[i]] = [a[i], a[i - 1]]; }) } }, '↑ ' + m('tYukari')),
+          el('button', { class: 'dug', type: 'button', id: `${ONEK}-t-cikar-${k}`, 'aria-label': `${p.ad} · ${m('tCikar')}`,
+            on: { click: () => degistir(() => { ayar.tcmb.para.splice(i, 1); }) } }, m('tCikar'))));
+      });
+      const tablo = TCMB_SAYFA ? anaTablolar()[0] : null;
+      const kalan = tablo ? [...new Set(govdeSatirlari(tablo).map(tr => paraAdi(tr.cells[0])).filter(ad => ad && !t.para.some(p => p.ad === ad)))] : [];
+      let ekleSatir;
+      if (!tablo) ekleSatir = el('small', null, m('tEkleTabloYok'));
+      else if (!kalan.length) ekleSatir = el('small', null, m('tEkleHepsi'));
+      else {
+        const sec = el('select', { id: `${ONEK}-t-ekle-sec`, 'aria-label': m('tEkleEtiket') }, kalan.map(a => el('option', { value: a }, a)));
+        ekleSatir = el('div', { class: 'satir' }, sec, el('button', { class: 'dug ana', type: 'button', id: `${ONEK}-t-ekle`,
+          on: { click: () => degistir(() => { const bos = RENK_KODLARI.find(k => !ayar.tcmb.para.some(p => p.renk === k)) || 'mavi'; ayar.tcmb.para.push({ ad: sec.value, renk: bos }); }) } }, '+ ' + m('tEkle')));
+      }
+      ic.append(alan(m('tPara'), liste, ekleSatir));
+      ic.append(alan(m('tBicim'), radyo('t-bicim', [['zemin', m('tBicimZemin')], ['cizgi', m('tBicimCizgi')], ['kalin', m('tBicimKalin')]], t.bicim, v => degistir(() => { ayar.tcmb.bicim = v; })),
+        el('div', { class: 'satir' }, onay('t-basa', m('tBasa'), t.basa, v => degistir(() => { ayar.tcmb.basa = v; })))));
+      const sutun = el('select', { id: `${ONEK}-t-sutun`, 'aria-label': m('tKopyaSutun'), disabled: !t.kopya.acik, on: { change: (e) => degistir(() => { ayar.tcmb.kopya.sutun = Number(e.target.value); }) } },
+        [1, 2, 3, 4].map(n => el('option', { value: String(n), selected: n === t.kopya.sutun }, sutunAdi(n))));
+      ic.append(alan(m('tKopya'), el('div', { class: 'satir' }, onay('t-kopya', m('tKopya'), t.kopya.acik, v => degistir(() => { ayar.tcmb.kopya.acik = v; })), sutun),
+        (() => { const r = radyo('t-ondalik', [['virgul', m('tOndalikVirgul')], ['nokta', m('tOndalikNokta')]], t.kopya.ondalik, v => degistir(() => { ayar.tcmb.kopya.ondalik = v; }));
+          if (!t.kopya.acik) r.querySelectorAll('input').forEach(x => { x.disabled = true; });
+          return r; })()));
     } else if (bolum === 'genel') {
       ic.append(alan(m('tema'), radyo('tema', [['sayfa', m('temaSayfa')], ['acik', m('temaAcik')], ['koyu', m('temaKoyu')]], ayar.tema, v => degistir(() => { ayar.tema = v; }))));
       ic.append(alan(m('dil'), radyo('dil', [['tr', 'Türkçe'], ['en', 'English']], ayar.dil, v => degistir(() => { ayar.dil = v; }, true))));
@@ -912,7 +1228,7 @@ input[type=number]{width:80px}
         const f = dosya.files && dosya.files[0]; if (!f) return;
         const r = new FileReader();
         r.onload = () => {
-          try { const j = JSON.parse(r.result); if (!j || j.uygulama !== 'AALabs.FiyatTL' || !j.ayar) throw new Error('biçim'); kisayolDinle = false; degistir(() => { ayar = j.ayar; }, true); tost(m('iceAktarildi')); }
+          try { const j = JSON.parse(r.result); if (!j || j.uygulama !== 'AALabs.FiyatTL' || !j.ayar) throw new Error('biçim'); kisayolDinle = false; degistir(() => { ayar = Object.assign({ tcmb: ayar.tcmb }, j.ayar); }, true); tost(m('iceAktarildi')); }
           catch (_h) { tost(m('iceAktarHata')); }
         };
         r.readAsText(f);
@@ -932,6 +1248,7 @@ input[type=number]{width:80px}
       `${d} ${m('tIstek')}: ${kurDurum.yol || '-'} · HTTP ${kurDurum.kod || '-'} · ${kurDurum.durum === 'hata' ? m('durumHata') + ': ' + kurDurum.hata : kurDurum.durum === 'tamam' ? m('durumTamam') : m('tBekliyor')}`,
       `${(sayac.aprice + sayac.metin + sayac.aralik) ? '✓' : (siteAcik() ? '…' : '✗')} ${m('tSecici')}: .a-price ${sayac.aprice} · .a-price-range ${sayac.aralik} · ${ayar.dil === 'tr' ? 'metin' : 'text'} ${sayac.metin}`,
       `· ${m('tKutu')}: ${sayac.kutu} · ${m('tAtlanan')}: ${m('atlananAyrinti')(sayac.alt, sayac.tl, sayac.kapali)}`,
+      `${TCMB_SAYFA ? (tcmbTani.tablo ? '✓' : '✗') : '·'} ${m('tTcmb')}: ${TCMB_SAYFA ? (tcmbTani.tablo ? m('tTabloVar') : m('tTabloYok')) + ' · ' + [...tcmbTani.bulunan].join(', ') : '-'} · ${m('tDvz')}: ${oku('dvzAlindi', '') || '-'}`,
       `· ayar: ${JSON.stringify({ kaynak: ayar.kaynak, ekPay: ayar.ekPay, altSinir: ayar.altSinir, kurus: ayar.kurus, cizili: ayar.cizili, aralik: ayar.aralik, sepet: ayar.sepet, birimler: ayar.birimler })}`
     ];
     return satirlar.join('\n');
@@ -992,7 +1309,8 @@ input[type=number]{width:80px}
     window.__AALABS_TEST__.fiyattl = {
       ui: () => UI, ayar: () => ayar, kur: () => kur, kurDurum: () => kurDurum, tani: taniRaporu, tara,
       sayiCoz, fiyatMetniCoz, tlHesap, ayarlarAc, METIN, sayac: () => sayac,
-      ayarYaz: (a) => degistir(() => { ayar = Object.assign({}, ayar, a); }, true)
+      ayarYaz: (a) => degistir(() => { ayar = Object.assign({}, ayar, a); }, true),
+      tcmbIsle, tcmbDuzelt, dvzKoprusuOku, TCMB_SAYFA
     };
   }
 
@@ -1001,6 +1319,7 @@ input[type=number]{width:80px}
   function domHazir() {
     sayfaStiliEkle();
     arayuzKur();
+    try { tcmbBaslat(); } catch (_h) { /* fiyat işlevi yine başlasın; Tanı satırı tablo yok der */ }
     menuKur();
     tara();
     if (siteAcik()) kurAl(false);
