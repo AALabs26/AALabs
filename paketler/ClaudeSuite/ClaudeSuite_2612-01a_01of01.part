@@ -3,7 +3,7 @@
 // @name:tr      Claude Suite
 // @name:en      Claude Suite
 // @namespace    aalabs.claude-suite
-// @version      26.11.28.1
+// @version      26.12.1.1
 // @description  claude.ai için AALabs araç takımı: kullanım göstergesi, proje etiketleri ve filtresi, başlık kodu, mesaj saatleri, şablonlar, komut paleti. Türkçe ve İngilizce; her özellik Ayarlar'dan ayrı açılıp kapanır.
 // @author       AALabs
 // @match        https://claude.ai/*
@@ -13,7 +13,7 @@
 // @grant        none
 // @noframes
 // @aalabs-ikon  CLS
-// @icon         data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='11' fill='%232456D6'/%3E%3Ctext x='32' y='40' font-family='Segoe UI,Arial,sans-serif' font-size='22' font-weight='600' fill='%23fff' text-anchor='middle'%3ECLS%3C/text%3E%3C/svg%3E
+// @icon         data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22%3E%3Crect width=%2224%22 height=%2224%22 rx=%224.3%22 fill=%22%23B4532A%22/%3E%3Cpath d=%22M6.5 5.5h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-3.5 3v-3h-1.5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z%22 fill=%22none%22 stroke=%22%23fff%22 stroke-width=%221.9%22 stroke-linejoin=%22round%22/%3E%3Cpath d=%22M12 7.4l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z%22 fill=%22%23fff%22/%3E%3C/svg%3E
 // ==/UserScript==
 
 /*
@@ -47,9 +47,15 @@
 
   const UYGULAMA_ADI = 'Claude Suite';
   const UYGULAMA_ID = 'AALabs.ClaudeSuite';
-  const SURUM = '2611-28a';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
+  const SURUM = '2612-01a';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
   const TEMA_SURUM = '1.8.0';
   const IKON_KODU = 'CLS';
+  /* 2611-29b: elle seçilen ikon (F: balon + parıltı). @icon ve sağ alttaki Ayarlar düğmesi aynı çizimi kullanır.
+     Zemin App Store'daki uygulama rengidir (#B4532A); tema değişse de ikon aynı kalır (elle seçilmiş ikon kuralı). */
+  const IKON_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="100%" height="100%" aria-hidden="true">' +
+    '<rect width="24" height="24" rx="4.3" fill="#B4532A"/>' +
+    '<path d="M6.5 5.5h11a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2h-6l-3.5 3v-3h-1.5a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2z" fill="none" stroke="#fff" stroke-width="1.9" stroke-linejoin="round"/>' +
+    '<path d="M12 7.4l1 2.6 2.6 1-2.6 1-1 2.6-1-2.6-2.6-1 2.6-1z" fill="#fff"/></svg>';
   // Tampermonkey / Violentmonkey betik başlığındaki @version (yoksa null).
   // @version YY.A.G.N (26.11.1.1) → görünen YYMM-DDx (2611-01a); N: 1=a … 26=z, 27=za …
   function surumGorunen(v) {
@@ -3905,13 +3911,15 @@
   const CHATDOM = {
     // Mesaj içindeki sohbet bağlantıları (ör. "Watch on Claude Desktop" kartı) liste satırı değildir (2611-10d).
     MESAJ: '[data-testid="transcript-row"], [data-cds="AssistantMessage"], [data-testid="user-message"], [data-cds="CardLink"]',
-    links() { return [...document.querySelectorAll('a[href*="/chat/"]')].filter(a => !a.closest(this.MESAJ)); },
+    // 2612-01a: yazı alanındaki (ProseMirror) bağlantılar liste satırı değildir; oraya düğüm eklemek yazıya karışır.
+    DUZENLEME: '[contenteditable]:not([contenteditable="false"]), .ProseMirror, textarea',
+    links() { return [...document.querySelectorAll('a[href*="/chat/"]')].filter(a => !a.closest(this.MESAJ) && !a.closest(this.DUZENLEME)); },
     /* Ana listedeki sohbetler. Kenar çubuğundaki "Recents" bağlantıları DOM'da
        listeden önce geliyor; filtre şeridi oraya yerleşiyordu. Gezinme
        bölgeleri dışarıda tutulur. */
     listeLinkleri() {
       return [...document.querySelectorAll('a[href*="/chat/"]')]
-        .filter(a => !a.closest('nav, aside, [role="navigation"], #claude-usage-hud') && !a.closest(this.MESAJ));
+        .filter(a => !a.closest('nav, aside, [role="navigation"], #claude-usage-hud') && !a.closest(this.MESAJ) && !a.closest(this.DUZENLEME));
     },
     idOf(a) {
       const m = (a.getAttribute('href') || '').match(/\/chat\/([0-9a-zA-Z_-]{20,})/);
@@ -4184,6 +4192,8 @@
       function decorate() {
         const wanted = new Map();
         for (const a of document.querySelectorAll('a[href*="/chat/"]')) {
+          // 2612-01a: yazı alanındaki bağlantıya rozet eklenmez. Eklenince rozet yazısı mesaja karışıyor, her turda yeniden ekleniyordu.
+          if (a.closest(CHATDOM.DUZENLEME)) continue;
           const m = (a.getAttribute('href') || '').match(/\/chat\/([0-9a-zA-Z_-]{20,})/);
           if (!m) continue;
           const pid = PROJ.chatProject(m[1]);
@@ -4193,7 +4203,7 @@
         // Artık geçersiz olan rozetleri kaldır
         for (const c of document.querySelectorAll('.' + CHIP)) {
           const w = wanted.get(c.dataset.chat);
-          if (!w || c.dataset.pid !== w.pid) c.remove();
+          if (!w || c.dataset.pid !== w.pid || c.closest(CHATDOM.DUZENLEME)) c.remove();
         }
 
         // Eksikleri yerleştir; sohbetler sayfasında yeri her turda denetlenir (satır yeniden çizilebilir).
@@ -8649,6 +8659,9 @@
   const DEGISIKLIK = (function () {
     const VERI = [
     // @@CHG-BASLA
+    {"s": "2612-01a", "t": "2026-12-01", "m": [{"k": "duzeldi", "tr": "Yazı alanına sohbet linki yapıştırınca linkin arkasına durmadan proje adı yazılıyordu. Artık yazı alanındaki bağlantılara dokunulmuyor.", "en": "Pasting a chat link into the message box kept appending the project name endlessly. Links inside the message box are no longer touched."}]},
+    {"s": "2611-29b", "t": "2026-11-29", "m": [{"k": "degisti", "tr": "Sağ alttaki Ayarlar düğmesi de yeni ikonu (balon + parıltı) gösteriyor; \"CLS\" yazısı kalktı.", "en": "The Settings button at the bottom right now shows the new icon (bubble + sparkle) instead of the \"CLS\" text."}]},
+    {"s": "2611-29a", "t": "2026-11-29", "m": [{"k": "yeni", "tr": "Yeni ikon: konuşma balonu içinde parıltı (Tampermonkey listesinde görünür).", "en": "New icon: a sparkle inside a chat bubble (shown in the Tampermonkey list)."}]},
     {"s": "2611-28a", "t": "2026-11-28", "m": [{"k": "duzeldi", "tr": "Sohbetler sayfasında durum süzgeci düğmeleri satırları gizlemiyordu. Proje sayfasında süzgeç şeridi hiç çıkmıyordu (claude.ai satır bağlantısını değiştirmiş). İkisi de çalışıyor.", "en": "The status filter on the Chats page did not hide rows, and the filter strip never appeared on project pages (claude.ai changed the row link). Both work now."}]},
     {"s": "2611-19f", "t": "2026-11-19", "m": [{"k": "yeni", "tr": "Proje sayfasındaki sohbet listesinde de durum çipleri, durum süzgeci (Tümü / TO-DO / OK …), XX gizle ve satır düğmeleri var.", "en": "Project pages now get status chips, the status filter (All / TO-DO / OK …), Hide XX and row buttons in their chat list too."}]},
     {"s": "2611-19e", "t": "2026-11-19", "m": [{"k": "duzeldi", "tr": "Tümünü katla çalışmıyordu: tek uzun cevap varken hiçbir şey yapmıyor, araç kartlı cevapları bulamıyordu. Artık bütün uzun cevapları (son cevap dahil) katlar, yeniden basınca açar.", "en": "Fold all did nothing with a single long reply and missed replies with tool cards. It now folds all long replies (last one included) and unfolds on a second press."}]},
@@ -10655,14 +10668,15 @@
     return { basla, bitir: () => bitir(undefined), aktif: () => !!dugmeEl };
   })();
 
-  /* Sağ alttaki CLS düğmesi: standart uygulama ikonu (Safir zemin, beyaz 3 harf). */
+  /* Sağ alttaki Ayarlar düğmesi: elle seçilen uygulama ikonu (IKON_SVG; 2611-29b, önce beyaz 3 harf). */
   let dugmeKabuk = null, dugmeBirak = null, dugmeSaat = null;
   function clsDugmesi() {
     if (dugmeKabuk && dugmeKabuk.host.isConnected) return;
     dugmeKabuk = kabuk('aalabs-cls-dugme', `
     .cls{position:fixed;right:16px;bottom:16px;width:32px;height:32px;border-radius:var(--kose-l);border:0;
-      background:var(--ana);color:var(--ana-uzeri);font:600 10px/32px var(--yazi);letter-spacing:.02em;text-align:center;
+      background:transparent;line-height:0;
       cursor:pointer;pointer-events:auto;opacity:.7;transition:opacity .1s;padding:0}
+    .cls svg{display:block;width:32px;height:32px}
     .cls:hover,.cls:focus-visible{opacity:1}
     .cls:focus-visible{outline:2px solid var(--vurgu);outline-offset:2px}
     .cls.sorun::after{content:"";position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:50%;
@@ -10670,7 +10684,7 @@
     const b = document.createElement('button');
     b.type = 'button';
     b.className = 'cls';
-    b.textContent = IKON_KODU;
+    b.innerHTML = IKON_SVG;
     b.addEventListener('click', () => (panelAcik ? panelAcik.kapat() : panelAc()));
     dugmeKabuk.kok.appendChild(b);
     // Bir özellik sorun bildirirse düğmede küçük kırmızı nokta görünür.
