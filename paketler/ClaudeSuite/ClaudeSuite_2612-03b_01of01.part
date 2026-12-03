@@ -3,7 +3,7 @@
 // @name:tr      Claude Suite
 // @name:en      Claude Suite
 // @namespace    aalabs.claude-suite
-// @version      26.11.29.2
+// @version      26.12.3.2
 // @description  claude.ai için AALabs araç takımı: kullanım göstergesi, proje etiketleri ve filtresi, başlık kodu, mesaj saatleri, şablonlar, komut paleti. Türkçe ve İngilizce; her özellik Ayarlar'dan ayrı açılıp kapanır.
 // @author       AALabs
 // @match        https://claude.ai/*
@@ -47,7 +47,7 @@
 
   const UYGULAMA_ADI = 'Claude Suite';
   const UYGULAMA_ID = 'AALabs.ClaudeSuite';
-  const SURUM = '2611-29b';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
+  const SURUM = '2612-03b';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
   const TEMA_SURUM = '1.8.0';
   const IKON_KODU = 'CLS';
   /* 2611-29b: elle seçilen ikon (F: balon + parıltı). @icon ve sağ alttaki Ayarlar düğmesi aynı çizimi kullanır.
@@ -2762,7 +2762,17 @@
         for (let i = 0; i < 8; i++) {
           const p = el.parentElement;
           if (!p || p === document.body) break;
-          if (looksLikeSidebar(p.getBoundingClientRect())) return { parent: p, before: el };
+          if (looksLikeSidebar(p.getBoundingClientRect())) {
+            // 2612-03a: yeni kenar çubuğunda en üstte "Claude" başlığı var; sol üstteki "Hide sidebar" düğmesi
+            // bu başlığın yanında havada durur. Gösterge başlığın önüne konursa düğmenin altında kalıyordu,
+            // bu yüzden başlığın hemen arkasına konur.
+            if (el.tagName === 'HEADER' || el.querySelector('[data-app-wordmark]')) {
+              let n = el.nextElementSibling;
+              while (n && (n.id === 'claude-usage-hud' || n.classList.contains('cls-kenar-suz'))) n = n.nextElementSibling;
+              if (n) return { parent: p, before: n };
+            }
+            return { parent: p, before: el };
+          }
           el = p;
         }
       }
@@ -3911,13 +3921,15 @@
   const CHATDOM = {
     // Mesaj içindeki sohbet bağlantıları (ör. "Watch on Claude Desktop" kartı) liste satırı değildir (2611-10d).
     MESAJ: '[data-testid="transcript-row"], [data-cds="AssistantMessage"], [data-testid="user-message"], [data-cds="CardLink"]',
-    links() { return [...document.querySelectorAll('a[href*="/chat/"]')].filter(a => !a.closest(this.MESAJ)); },
+    // 2612-01a: yazı alanındaki (ProseMirror) bağlantılar liste satırı değildir; oraya düğüm eklemek yazıya karışır.
+    DUZENLEME: '[contenteditable]:not([contenteditable="false"]), .ProseMirror, textarea',
+    links() { return [...document.querySelectorAll('a[href*="/chat/"]')].filter(a => !a.closest(this.MESAJ) && !a.closest(this.DUZENLEME)); },
     /* Ana listedeki sohbetler. Kenar çubuğundaki "Recents" bağlantıları DOM'da
        listeden önce geliyor; filtre şeridi oraya yerleşiyordu. Gezinme
        bölgeleri dışarıda tutulur. */
     listeLinkleri() {
       return [...document.querySelectorAll('a[href*="/chat/"]')]
-        .filter(a => !a.closest('nav, aside, [role="navigation"], #claude-usage-hud') && !a.closest(this.MESAJ));
+        .filter(a => !a.closest('nav, aside, [role="navigation"], #claude-usage-hud') && !a.closest(this.MESAJ) && !a.closest(this.DUZENLEME));
     },
     idOf(a) {
       const m = (a.getAttribute('href') || '').match(/\/chat\/([0-9a-zA-Z_-]{20,})/);
@@ -4097,7 +4109,12 @@
         box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)!important;}
       .${CHIP}.solda{width:112px!important;text-align:center!important;position:relative!important;z-index:2!important;cursor:pointer!important}
       .${CHIP}.solda:hover{filter:brightness(1.08)}
-      .${CHIP}.solda:focus-visible{outline:2px solid currentColor!important;outline-offset:2px}`);
+      .${CHIP}.solda:focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
+      /* 2612-03a: yeni kenar çubuğunda başlık yazısı blok öğe; rozet alt satıra düşüp alttaki satırın üstüne biniyordu.
+         Rozet taşıyan bağlantı yatay dizilir, başlık üç noktayla kısalır. */
+      [data-row] > a:has(> .${CHIP}){display:flex!important;align-items:center!important;min-width:0!important}
+      [data-row] > a:has(> .${CHIP}) > span[dir="auto"]{display:block!important;flex:1 1 auto!important;min-width:0!important;
+        overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}`);
       function strip() {
         document.querySelectorAll('.' + CHIP).forEach(n => n.remove());
       }
@@ -4190,6 +4207,8 @@
       function decorate() {
         const wanted = new Map();
         for (const a of document.querySelectorAll('a[href*="/chat/"]')) {
+          // 2612-01a: yazı alanındaki bağlantıya rozet eklenmez. Eklenince rozet yazısı mesaja karışıyor, her turda yeniden ekleniyordu.
+          if (a.closest(CHATDOM.DUZENLEME)) continue;
           const m = (a.getAttribute('href') || '').match(/\/chat\/([0-9a-zA-Z_-]{20,})/);
           if (!m) continue;
           const pid = PROJ.chatProject(m[1]);
@@ -4199,7 +4218,7 @@
         // Artık geçersiz olan rozetleri kaldır
         for (const c of document.querySelectorAll('.' + CHIP)) {
           const w = wanted.get(c.dataset.chat);
-          if (!w || c.dataset.pid !== w.pid) c.remove();
+          if (!w || c.dataset.pid !== w.pid || c.closest(CHATDOM.DUZENLEME)) c.remove();
         }
 
         // Eksikleri yerleştir; sohbetler sayfasında yeri her turda denetlenir (satır yeniden çizilebilir).
@@ -8655,6 +8674,9 @@
   const DEGISIKLIK = (function () {
     const VERI = [
     // @@CHG-BASLA
+    {"s": "2612-03b", "t": "2026-12-03", "m": [{"k": "duzeldi", "tr": "Yeni sol menüde kullanım göstergesi \"Kenar çubuğunu gizle\" düğmesinin altında kalıyordu. Gösterge artık \"Claude\" başlığının altında duruyor.", "en": "In the new sidebar the usage meter sat under the \"Hide sidebar\" button. It now sits below the \"Claude\" header."}]},
+    {"s": "2612-03a", "t": "2026-12-03", "m": [{"k": "duzeldi", "tr": "Yeni sol menüde proje rozetleri alt satıra düşüp başlıkların üstüne biniyordu. Rozet artık başlığın sağında duruyor, uzun başlık kısalıyor.", "en": "In the new sidebar, project badges dropped to the next line and covered titles. The badge now sits right of the title and long titles are shortened."}]},
+    {"s": "2612-01a", "t": "2026-12-01", "m": [{"k": "duzeldi", "tr": "Yazı alanına sohbet linki yapıştırınca linkin arkasına durmadan proje adı yazılıyordu. Artık yazı alanındaki bağlantılara dokunulmuyor.", "en": "Pasting a chat link into the message box kept appending the project name endlessly. Links inside the message box are no longer touched."}]},
     {"s": "2611-29b", "t": "2026-11-29", "m": [{"k": "degisti", "tr": "Sağ alttaki Ayarlar düğmesi de yeni ikonu (balon + parıltı) gösteriyor; \"CLS\" yazısı kalktı.", "en": "The Settings button at the bottom right now shows the new icon (bubble + sparkle) instead of the \"CLS\" text."}]},
     {"s": "2611-29a", "t": "2026-11-29", "m": [{"k": "yeni", "tr": "Yeni ikon: konuşma balonu içinde parıltı (Tampermonkey listesinde görünür).", "en": "New icon: a sparkle inside a chat bubble (shown in the Tampermonkey list)."}]},
     {"s": "2611-28a", "t": "2026-11-28", "m": [{"k": "duzeldi", "tr": "Sohbetler sayfasında durum süzgeci düğmeleri satırları gizlemiyordu. Proje sayfasında süzgeç şeridi hiç çıkmıyordu (claude.ai satır bağlantısını değiştirmiş). İkisi de çalışıyor.", "en": "The status filter on the Chats page did not hide rows, and the filter strip never appeared on project pages (claude.ai changed the row link). Both work now."}]},
