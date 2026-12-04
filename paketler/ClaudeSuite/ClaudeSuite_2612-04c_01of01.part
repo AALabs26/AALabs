@@ -3,7 +3,7 @@
 // @name:tr      Claude Suite
 // @name:en      Claude Suite
 // @namespace    aalabs.claude-suite
-// @version      26.12.3.2
+// @version      26.12.4.3
 // @description  claude.ai için AALabs araç takımı: kullanım göstergesi, proje etiketleri ve filtresi, başlık kodu, mesaj saatleri, şablonlar, komut paleti. Türkçe ve İngilizce; her özellik Ayarlar'dan ayrı açılıp kapanır.
 // @author       AALabs
 // @match        https://claude.ai/*
@@ -47,7 +47,7 @@
 
   const UYGULAMA_ADI = 'Claude Suite';
   const UYGULAMA_ID = 'AALabs.ClaudeSuite';
-  const SURUM = '2612-03b';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
+  const SURUM = '2612-04c';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
   const TEMA_SURUM = '1.8.0';
   const IKON_KODU = 'CLS';
   /* 2611-29b: elle seçilen ikon (F: balon + parıltı). @icon ve sağ alttaki Ayarlar düğmesi aynı çizimi kullanır.
@@ -1167,6 +1167,27 @@
     "{0} artifact silindi; \"{1}\" silinemedi ({2}). Kalanlar silinmedi.": "{0} artifacts deleted; \"{1}\" could not be deleted ({2}). The rest were not deleted.",
     "Durduruldu: {0}/{1} artifact silindi.": "Stopped: {0}/{1} artifacts deleted.",
     "{0} artifact silindi.": "{0} artifacts deleted.",
+    "Yükleme hatası izi": "Load error trace",
+    "claude.ai \"Couldn't load some features\" ya da \"This page is out of date\" uyarısı gösterince nedenini kaydeder: sayfanın sürümü, sunucudaki yeni sürüm, yüklenemeyen dosyalar, bağlantı durumu. Sonuç Tanı raporunda çıkar. Sayfaya hiçbir şey eklemez.": "When claude.ai shows \"Couldn't load some features\" or \"This page is out of date\", records the cause: the page's build, the newer build on the server, files that failed to load, connection state. The result appears in the Diagnostics report. Adds nothing to the page.",
+    "Kayıt yok · izleniyor": "No records · watching",
+    "uyarı alanı yazıları": "alert area texts",
+    "betik etiketi": "script tag",
+    "ekleyen": "added by",
+    "HTML içinde ya da iz alınamadı": "in the HTML or no trace",
+    "var": "yes",
+    "yok": "no",
+    "neden henüz belli değil": "cause not clear yet",
+    "neden: claude.ai yeni sürüm yayınladı, sekme eski sürümde kaldı": "cause: claude.ai released a new build, the tab stayed on the old one",
+    "neden: sayfanın dosyaları yüklenemedi (ağ, eklenti ya da engelleyici)": "cause: page files failed to load (network, add-on or blocker)",
+    "sürüm aynı, dosya hatası yok: neden claude.ai tarafında": "same build, no file errors: cause is on claude.ai's side",
+    "{0} uyarı, {1} olay kayıtlı": "{0} warnings, {1} events recorded",
+    "sayfa {0} dk açık": "page open {0} min",
+    "sayfa sürümü {0}": "page build {0}",
+    "sunucu sürümü {0}": "server build {0}",
+    "son 10 dk dosya hatası {0}": "file errors in last 10 min {0}",
+    "çevrimiçi": "online",
+    "çevrimdışı": "offline",
+    "sekme arka plandaydı": "tab was in background",
     "Toplu web izni": "Bulk web permission",
     "Claude bir siteyi okumak isteyince çıkan izin kartına \"Bu sohbette her siteye izin ver\" düğmesi ekler. Basınca o sohbetteki her web okuma kartı kendiliğinden \"Allow once\" ile geçer ve kısa bildirim çıkar. Yalnız web okuma; öbür izin kartlarına dokunmaz. Kapatmak için komut paleti: \"Bu sohbette web iznini kapat\".": "Adds an \"Allow every site in this chat\" button to the permission card shown when Claude wants to read a site. Once pressed, every web-read card in that chat passes with \"Allow once\" by itself and a short notice shows. Web reading only; other permission cards are untouched. To turn off use the command palette: \"Turn off web permission in this chat\".",
     "{0} sohbette açık": "on in {0} chats",
@@ -7881,7 +7902,9 @@
       const acik = metinBul(/can make mistakes/i).filter(t => t.parentElement && !t.parentElement.closest('[data-cls-gizli]') &&
         t.parentElement.getClientRects().length && !t.parentElement.closest(MESAJ_ICI));
       if (acik.length) return { tamam: false, metin: _f('{0} öğe gizli · "can make mistakes" hâlâ görünüyor', n),
-        ayrinti: acik.map(t => JSON.stringify(t.nodeValue.trim().slice(0, 60)) + ' · ' + ogeYolu(t.parentElement)) };
+        ayrinti: acik.map(t => JSON.stringify(t.nodeValue.trim().slice(0, 60)) + ' · ' + ogeYolu(t.parentElement) +
+          ' · ilk karakterler ' + [...t.nodeValue.slice(0, 3)].map(c => 'U+' + c.codePointAt(0).toString(16).toUpperCase()).join(' ') +
+          ' · dokunulmaz iç öğe ' + (t.parentElement.querySelector(DOKUNMA) ? _('var') : _('yok'))) };
       const gizliler = [...document.querySelectorAll('[data-cls-gizli]')].filter(el => !el.parentElement || !el.parentElement.closest('[data-cls-gizli]'));
       const bal = document.querySelectorAll('[data-cls-balon]').length;
       const ornek = [...document.querySelectorAll('nav a[href*="/chat/"], aside a[href*="/chat/"]')][0];
@@ -7910,6 +7933,8 @@
         if (eski) el.style.setProperty('display', eski); else el.style.removeProperty('display');
       }
       ctx.undo(() => { kapali = true; clearTimeout(zaman); document.querySelectorAll('[' + AT + ']').forEach(goster); });
+      // 2612-04c: claude.ai öğenin satır içi stilini yeniden yazarsa gizleme kural ile sürer.
+      ctx.css(`[${AT}]{display:none!important}`);
       const KART_RE = /^Get more usage$/i;
       const SOHBET_KUTUSU = 'textarea, [contenteditable], .ProseMirror, input, [data-testid="user-message"], .font-claude-response';
       const sade = x => (x || '').replace(/Get more usage/gi, '').replace(/\s+/g, ' ').trim();
@@ -7948,7 +7973,8 @@
           if (n !== 'uyari') { const kap = bannerKabi(el); if (kap !== el && !kap.hasAttribute(AT)) gizle(kap, n, true); }
         }
         // "can make mistakes" satırı <main> dışında da olabilir: yalnız bu kesin ifade sayfanın tamamında aranır.
-        for (const t of metinBul(UYARI_RE, document.body, 6)) {
+        // 2612-04c: düğüm yazısı boşlukla başlayabilir; desen kabın kırpılmış yazısında denenir.
+        for (const t of metinBul(/can make mistakes/i, document.body, 12)) {
           const el = t.parentElement;
           if (!el || el.closest(MESAJ_ICI) || el.closest('[' + AT + ']') || UI_HOSTS.has(el)) continue;
           const tam = (el.textContent || '').trim();
@@ -8674,6 +8700,9 @@
   const DEGISIKLIK = (function () {
     const VERI = [
     // @@CHG-BASLA
+    {"s": "2612-04c", "t": "2026-12-04", "m": [{"k": "duzeldi", "tr": "Sayfayı sadeleştir: \"Claude is AI and can make mistakes.\" yeni yerinde (sohbet kutusunun içindeki bağlantı) de gizlenir. Gizleme claude.ai stili yeniden yazsa da sürer.", "en": "Simplify page: \"Claude is AI and can make mistakes.\" is hidden in its new place (the link inside the message box) too. Hiding holds even if claude.ai rewrites the style."}, {"k": "duzeldi", "tr": "Yükleme hatası izi: yazdığın ya da yapıştırdığın metindeki \"Couldn't load some features\" artık uyarı sayılmaz. Eski yanlış kayıtlar raporda gösterilmez.", "en": "Load error trace: \"Couldn't load some features\" in text you type or paste is no longer counted as a warning. Earlier false entries are hidden in the report."}, {"k": "yeni", "tr": "Yükleme hatası izi: yüklenemeyen betiği sayfaya hangi kodun eklediği (ekleyen) Tanı raporunda yazar.", "en": "Load error trace: the Diagnostics report names the code that added a script which failed to load (added by)."}]},
+    {"s": "2612-04b", "t": "2026-12-04", "m": [{"k": "degisti", "tr": "Yükleme hatası izi: yüklenemeyen betiğin etiketini (öznitelikler, yeri) ve uyarı alanlarında çıkan her yeni yazıyı da kaydeder; uyarı farklı yazıyla çıksa da görülür.", "en": "Load error trace: also records the failed script's tag (attributes, location) and every new text in alert areas, so a differently worded banner is still seen."}]},
+    {"s": "2612-04a", "t": "2026-12-04", "m": [{"k": "yeni", "tr": "Yükleme hatası izi: claude.ai \"Couldn't load some features\" ya da \"This page is out of date\" gösterince sayfanın ve sunucunun sürümünü, yüklenemeyen dosyaları kaydeder. Sonuç ve olası neden Tanı raporunda çıkar.", "en": "Load error trace: when claude.ai shows \"Couldn't load some features\" or \"This page is out of date\", records the page and server builds and files that failed to load. The result and likely cause appear in the Diagnostics report."}]},
     {"s": "2612-03b", "t": "2026-12-03", "m": [{"k": "duzeldi", "tr": "Yeni sol menüde kullanım göstergesi \"Kenar çubuğunu gizle\" düğmesinin altında kalıyordu. Gösterge artık \"Claude\" başlığının altında duruyor.", "en": "In the new sidebar the usage meter sat under the \"Hide sidebar\" button. It now sits below the \"Claude\" header."}]},
     {"s": "2612-03a", "t": "2026-12-03", "m": [{"k": "duzeldi", "tr": "Yeni sol menüde proje rozetleri alt satıra düşüp başlıkların üstüne biniyordu. Rozet artık başlığın sağında duruyor, uzun başlık kısalıyor.", "en": "In the new sidebar, project badges dropped to the next line and covered titles. The badge now sits right of the title and long titles are shortened."}]},
     {"s": "2612-01a", "t": "2026-12-01", "m": [{"k": "duzeldi", "tr": "Yazı alanına sohbet linki yapıştırınca linkin arkasına durmadan proje adı yazılıyordu. Artık yazı alanındaki bağlantılara dokunulmuyor.", "en": "Pasting a chat link into the message box kept appending the project name endlessly. Links inside the message box are no longer touched."}]},
@@ -9780,6 +9809,131 @@
     }
     return { KART, webKarti, acikMi, ac, kapat, birKezDugmesi, site, sohbetAnahtari };
   })();
+
+  /* 2612-04a: Yükleme hatası izi. claude.ai'nin "Couldn't load some features" ve "This page is out of date"
+     uyarılarının nedenini kullanıcı test yapmadan bulmak için iz tutar. Olaylar yenilemeden sonra da kalsın diye
+     ayar deposuna yazılır (son 30). Uyarı görününce sunucudaki güncel sürüm okunur ve sayfanın sürümüyle karşılaştırılır. */
+  define({
+    id: 'yuklemeIzi',
+    label: 'Yükleme hatası izi',
+    desc: 'claude.ai "Couldn\'t load some features" ya da "This page is out of date" uyarısı gösterince nedenini kaydeder: sayfanın sürümü, sunucudaki yeni sürüm, yüklenemeyen dosyalar, bağlantı durumu. Sonuç Tanı raporunda çıkar. Sayfaya hiçbir şey eklemez.',
+    group: 'Araçlar',
+    phase: 'start',
+    health() {
+      const l = ayarOku('yuklemeIzi', []);
+      const olaylar = Array.isArray(l) ? l : [];
+      // 2612-04c: eski sürümün kullanıcı metninden yanlış yakaladığı kayıtlar sayılmaz.
+      const uyarilar = olaylar.filter(o => o.tur === 'uyari' && /^(Couldn[’']t load|This page is out of date)/i.test(o.metin || ''));
+      if (!olaylar.length) return { tamam: true, metin: _('Kayıt yok · izleniyor') };
+      const son = uyarilar[uyarilar.length - 1];
+      let sonuc = _('neden henüz belli değil');
+      if (son) {
+        if (son.yeniSurum && son.yeniSurum !== son.surum) sonuc = _('neden: claude.ai yeni sürüm yayınladı, sekme eski sürümde kaldı');
+        else if (son.dosyaHatasi > 0) sonuc = _('neden: sayfanın dosyaları yüklenemedi (ağ, eklenti ya da engelleyici)');
+        else if (son.yeniSurum) sonuc = _('sürüm aynı, dosya hatası yok: neden claude.ai tarafında');
+      }
+      const saat = t => new Date(t).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+      return {
+        tamam: true,
+        metin: _f('{0} uyarı, {1} olay kayıtlı', uyarilar.length, olaylar.length) + ' · ' + sonuc,
+        ayrinti: (() => { const il = ayarOku('yuklemeIziIleti', []); return (Array.isArray(il) && il.length ? [_('uyarı alanı yazıları') + ':'].concat(il.slice(-6).reverse().map(o => '  ' + saat(o.t) + ' · ' + o.metin)) : []); })().concat(olaylar.filter(o => o.tur !== 'uyari' || uyarilar.includes(o)).slice(-8).reverse().map(o => saat(o.t) + ' · ' + o.tur + ' · ' + o.metin + (o.etiket ? ' · ' + _('betik etiketi') + ': ' + o.etiket : '') +
+          (o.tur === 'uyari' ? ' · ' + _f('sayfa {0} dk açık', o.yas) + ' · ' + _f('sayfa sürümü {0}', o.surum || '?') +
+            ' · ' + _f('sunucu sürümü {0}', o.yeniSurum || '?') + ' · ' + _f('son 10 dk dosya hatası {0}', o.dosyaHatasi) +
+            ' · ' + (o.cevrimici ? _('çevrimiçi') : _('çevrimdışı')) + (o.gizli ? ' · ' + _('sekme arka plandaydı') : '') : '')))
+      };
+    },
+    on(ctx) {
+      const UYARI_BAS_RE = /^(Couldn[’']t load some features|This page is out of date)/i;
+      const dosyaHatalari = [];
+      const surum = () => document.documentElement.getAttribute('data-build-id') || '';
+      function kaydet(o) {
+        const l = ayarOku('yuklemeIzi', []);
+        const liste = Array.isArray(l) ? l : [];
+        liste.push(Object.assign({ t: Date.now(), yol: location.pathname.replace(/[0-9a-f-]{36}/gi, '<id>') }, o));
+        ayarYaz('yuklemeIzi', liste.slice(-30));
+      }
+      /* 2612-04c: betik etiketini kim ekledi? appendChild / insertBefore / append sarılır; src'li <script>
+         eklenince yığın izinin ilk 3 dış satırı (Claude Suite'in kendi satırları hariç) saklanır. Hata olursa
+         dosya kaydına "ekleyen" olarak yazılır. Sarma kapatılınca geri alınır. */
+      const ekleyen = new WeakMap();
+      const izAl = () => String(new Error().stack || '').split('\n').map(x => x.trim()).filter(x => x && !/ClaudeSuite|userscript|Tampermonkey|moz-extension|chrome-extension:\/\/dhdg|^Error/i.test(x) && !/izAl|sarili/.test(x))
+        .slice(0, 3).map(x => x.replace(/^.*?@/, '').replace(/^at\s+/, '').replace(/^https?:\/\/[^/]+/, '').replace(/\?[^:]*/, '').slice(-90)).join(' ← ') || '?';
+      for (const [sahip, ad] of [[Node.prototype, 'appendChild'], [Node.prototype, 'insertBefore'], [Element.prototype, 'append'], [Element.prototype, 'prepend']]) {
+        const asil = sahip[ad];
+        if (typeof asil !== 'function') continue;
+        const sarili = function (...a) {
+          try { for (const x of a) if (x && x.tagName === 'SCRIPT' && (x.src || x.getAttribute('src'))) ekleyen.set(x, izAl()); } catch (_e) { /* iz alınamazsa sayfa etkilenmez */ }
+          return asil.apply(this, a);
+        };
+        sahip[ad] = sarili;
+        ctx.undo(() => { if (sahip[ad] === sarili) sahip[ad] = asil; });
+      }
+      // Yüklenemeyen betik, stil ve modül dosyaları (yakalama evresinde; bunlar kabarcıklanmaz).
+      ctx.on(window, 'error', e => {
+        const el = e.target;
+        if (!el || el === window || !el.tagName) return;
+        const adres = el.src || el.href || '';
+        if (!/^(SCRIPT|LINK)$/.test(el.tagName) || !adres) return;
+        const kisa = adres.replace(/^https?:\/\/[^/]+/, '').slice(-80);
+        dosyaHatalari.push(Date.now());
+        // Etiketin kendisi: öznitelikler ve nereye eklendiği; kimin eklediğini ayırt etmek için.
+        const oz = [...el.attributes].filter(a => a.name !== 'nonce').map(a => a.name + (a.value && a.name !== 'src' && a.name !== 'href' ? '=' + a.value.slice(0, 40) : '')).join(' ');
+        const yer = el.parentNode ? (el.parentNode.nodeName.toLowerCase() + (el.parentNode.id ? '#' + el.parentNode.id : '')) : 'bağsız';
+        kaydet({ tur: 'dosya', metin: el.tagName.toLowerCase() + ' ' + kisa, etiket: '[' + oz + '] @' + yer + (el.nonce ? ' nonce' : '') +
+          (ekleyen.has(el) ? ' · ' + _('ekleyen') + ': ' + ekleyen.get(el) : ' · ' + _('ekleyen') + ': ' + _('HTML içinde ya da iz alınamadı')) });
+      }, true);
+      ctx.on(window, 'unhandledrejection', e => {
+        const m = String((e.reason && (e.reason.message || e.reason)) || '');
+        if (!/dynamically imported module|Loading chunk|ChunkLoadError|Importing a module script failed|error loading dynamically/i.test(m)) return;
+        dosyaHatalari.push(Date.now());
+        kaydet({ tur: 'modul', metin: m.slice(0, 120) });
+      });
+      const goruldu = new WeakSet();
+      let bekliyor = false;
+      function bak() {
+        bekliyor = false;
+        if (!document.body) return;
+        const yz = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        for (let n = yz.nextNode(); n; n = yz.nextNode()) {
+          // 2612-04c: kullanıcının yazdığı ya da yapıştırdığı metin uyarı sayılmasın: düğüm uyarıyla başlamalı ve kısa olmalı.
+          const dv = n.nodeValue.trim();
+          if (dv.length > 140 || !UYARI_BAS_RE.test(dv)) continue;
+          const el = n.parentElement;
+          if (!el || goruldu.has(el) || el.closest(MESAJ_ICI + ', #claude-usage-hud, form, fieldset, [contenteditable]')) continue;
+          goruldu.add(el);
+          const simdi = Date.now();
+          const olay = { tur: 'uyari', metin: n.nodeValue.trim().slice(0, 60), surum: surum(),
+            yas: Math.round(performance.now() / 60000), dosyaHatasi: dosyaHatalari.filter(t => simdi - t < 600000).length,
+            cevrimici: navigator.onLine, gizli: document.hidden };
+          // Sunucudaki güncel sürüm: /new sayfasının html etiketindeki yayın kimliği.
+          const bitir = yeni => { olay.yeniSurum = yeni || ''; kaydet(olay); gunluk('yuklemeIzi', olay.metin + ' · ' + olay.surum + ' → ' + (yeni || '?')); };
+          if (origFetch) origFetch('/new', { credentials: 'include', cache: 'no-store' })
+            .then(r => r.text()).then(h => { const m = h.match(/data-build-id="([^"]+)"/); bitir(m && m[1]); }).catch(() => bitir(''));
+          else bitir('');
+        }
+      }
+      // Uyarı alanlarındaki her yeni yazı (yazısı farklı uyarıları da görmek için).
+      const ALAN = '[role="alert"], [role="status"], [aria-live="assertive"], [data-sonner-toast], [class*="banner" i], [class*="toast" i]';
+      const iletiGoruldu = new Set();
+      function alanlar() {
+        if (!document.body) return;
+        for (const el of document.querySelectorAll(ALAN)) {
+          if (el.closest(MESAJ_ICI + ', #claude-usage-hud, form, [class^="cls"], [class*=" cls"]')) continue;
+          const m = (el.textContent || '').replace(/\s+/g, ' ').trim();
+          if (m.length < 6 || m.length > 240 || iletiGoruldu.has(m)) continue;
+          iletiGoruldu.add(m);
+          const l = ayarOku('yuklemeIziIleti', []);
+          const liste = Array.isArray(l) ? l : [];
+          if (liste.length && liste[liste.length - 1].metin === m.slice(0, 160)) continue;
+          liste.push({ t: Date.now(), metin: m.slice(0, 160) });
+          ayarYaz('yuklemeIziIleti', liste.slice(-15));
+        }
+      }
+      const tetikle = () => { if (!bekliyor) { bekliyor = true; setTimeout(() => { bak(); alanlar(); }, 1500); } };
+      const kur = () => { ctx.watch(document.body, { childList: true, subtree: true, characterData: true }, tetikle); tetikle(); };
+      if (document.body) kur(); else ctx.on(document, 'DOMContentLoaded', kur, { once: true });
+    }
+  });
 
   define({
     id: 'topluWebIzni',
