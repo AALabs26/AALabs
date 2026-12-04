@@ -3,7 +3,7 @@
 // @name:tr      Claude Suite
 // @name:en      Claude Suite
 // @namespace    aalabs.claude-suite
-// @version      26.12.4.2
+// @version      26.12.5.2
 // @description  claude.ai için AALabs araç takımı: kullanım göstergesi, proje etiketleri ve filtresi, başlık kodu, mesaj saatleri, şablonlar, komut paleti. Türkçe ve İngilizce; her özellik Ayarlar'dan ayrı açılıp kapanır.
 // @author       AALabs
 // @match        https://claude.ai/*
@@ -47,7 +47,7 @@
 
   const UYGULAMA_ADI = 'Claude Suite';
   const UYGULAMA_ID = 'AALabs.ClaudeSuite';
-  const SURUM = '2612-04b';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
+  const SURUM = '2612-05b';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
   const TEMA_SURUM = '1.8.0';
   const IKON_KODU = 'CLS';
   /* 2611-29b: elle seçilen ikon (F: balon + parıltı). @icon ve sağ alttaki Ayarlar düğmesi aynı çizimi kullanır.
@@ -261,6 +261,11 @@
   const NET = (function () {
     const SNIFF_RE = /(usage|rate[_-]?limit|limits|quota|entitl|credit|billing|spend|balance|wallet|payment|prepaid|overage|chat_conversations|conversations|projects|tasks)/i;
     const subs = new Set();
+    // 2612-04d: başarısız sayfa istekleri (durum ≥ 400 ya da ağ hatası) Yükleme hatası izine bildirilir.
+    const hataSubs = new Set();
+    function hataBildir(yontem, url, durum) {
+      for (const fn of [...hataSubs]) { try { fn(String(yontem || 'GET').toUpperCase(), String(url || ''), durum); } catch (e) {} }
+    }
     let hooked = false;
     let wide = false;
 
@@ -280,6 +285,11 @@
           const p = origFetch(input, init);
           try {
             const url = typeof input === 'string' ? input : (input && input.url) || '';
+            if (hataSubs.size) {
+              const yontem = (init && init.method) || (input && input.method) || 'GET';
+              p.then(res => { if (res.status >= 400) hataBildir(yontem, url, res.status); },
+                e => { if (!e || e.name !== 'AbortError') hataBildir(yontem, url, 'ağ hatası'); });
+            }
             if (want(url)) {
               p.then(res => {
                 const ct = res.headers.get('content-type') || '';
@@ -295,8 +305,14 @@
       const XHR = window.XMLHttpRequest;
       if (XHR) {
         const open = XHR.prototype.open, send = XHR.prototype.send;
-        XHR.prototype.open = function (m, url) { this.__netUrl = url; return open.apply(this, arguments); };
+        XHR.prototype.open = function (m, url) { this.__netUrl = url; this.__netYontem = m; return open.apply(this, arguments); };
         XHR.prototype.send = function () {
+          try {
+            if (hataSubs.size) {
+              this.addEventListener('load', () => { if (this.status >= 400) hataBildir(this.__netYontem, this.__netUrl, this.status); });
+              this.addEventListener('error', () => hataBildir(this.__netYontem, this.__netUrl, 'ağ hatası'));
+            }
+          } catch (e) {}
           try {
             if (want(this.__netUrl || '')) {
               this.addEventListener('load', () => {
@@ -330,6 +346,7 @@
     return {
       hook,
       sub(fn) { hook(); subs.add(fn); return () => subs.delete(fn); },
+      hataDinle(fn) { hook(); hataSubs.add(fn); return () => hataSubs.delete(fn); },
       setWide(v) { hook(); wide = !!v; },
       get(url, opts) { return istek(url, opts); },
       put(url, govde) { return istek(url, { method: 'PUT' }, govde); },
@@ -1172,6 +1189,13 @@
     "Kayıt yok · izleniyor": "No records · watching",
     "uyarı alanı yazıları": "alert area texts",
     "betik etiketi": "script tag",
+    "ekleyen": "added by",
+    "son 3 dk konsol hatası {0}": "console errors in last 3 min {0}",
+    "neden: claude.ai isteği başarısız oldu (adresler aşağıda)": "cause: a claude.ai request failed (addresses below)",
+    "son 10 dk başarısız istek {0}": "failed requests in last 10 min {0}",
+    "HTML içinde ya da iz alınamadı": "in the HTML or no trace",
+    "var": "yes",
+    "yok": "no",
     "neden henüz belli değil": "cause not clear yet",
     "neden: claude.ai yeni sürüm yayınladı, sekme eski sürümde kaldı": "cause: claude.ai released a new build, the tab stayed on the old one",
     "neden: sayfanın dosyaları yüklenemedi (ağ, eklenti ya da engelleyici)": "cause: page files failed to load (network, add-on or blocker)",
@@ -7898,7 +7922,9 @@
       const acik = metinBul(/can make mistakes/i).filter(t => t.parentElement && !t.parentElement.closest('[data-cls-gizli]') &&
         t.parentElement.getClientRects().length && !t.parentElement.closest(MESAJ_ICI));
       if (acik.length) return { tamam: false, metin: _f('{0} öğe gizli · "can make mistakes" hâlâ görünüyor', n),
-        ayrinti: acik.map(t => JSON.stringify(t.nodeValue.trim().slice(0, 60)) + ' · ' + ogeYolu(t.parentElement)) };
+        ayrinti: acik.map(t => JSON.stringify(t.nodeValue.trim().slice(0, 60)) + ' · ' + ogeYolu(t.parentElement) +
+          ' · ilk karakterler ' + [...t.nodeValue.slice(0, 3)].map(c => 'U+' + c.codePointAt(0).toString(16).toUpperCase()).join(' ') +
+          ' · dokunulmaz iç öğe ' + (t.parentElement.querySelector(DOKUNMA) ? _('var') : _('yok'))) };
       const gizliler = [...document.querySelectorAll('[data-cls-gizli]')].filter(el => !el.parentElement || !el.parentElement.closest('[data-cls-gizli]'));
       const bal = document.querySelectorAll('[data-cls-balon]').length;
       const ornek = [...document.querySelectorAll('nav a[href*="/chat/"], aside a[href*="/chat/"]')][0];
@@ -7927,6 +7953,8 @@
         if (eski) el.style.setProperty('display', eski); else el.style.removeProperty('display');
       }
       ctx.undo(() => { kapali = true; clearTimeout(zaman); document.querySelectorAll('[' + AT + ']').forEach(goster); });
+      // 2612-04c: claude.ai öğenin satır içi stilini yeniden yazarsa gizleme kural ile sürer.
+      ctx.css(`[${AT}]{display:none!important}`);
       const KART_RE = /^Get more usage$/i;
       const SOHBET_KUTUSU = 'textarea, [contenteditable], .ProseMirror, input, [data-testid="user-message"], .font-claude-response';
       const sade = x => (x || '').replace(/Get more usage/gi, '').replace(/\s+/g, ' ').trim();
@@ -7965,7 +7993,8 @@
           if (n !== 'uyari') { const kap = bannerKabi(el); if (kap !== el && !kap.hasAttribute(AT)) gizle(kap, n, true); }
         }
         // "can make mistakes" satırı <main> dışında da olabilir: yalnız bu kesin ifade sayfanın tamamında aranır.
-        for (const t of metinBul(UYARI_RE, document.body, 6)) {
+        // 2612-04c: düğüm yazısı boşlukla başlayabilir; desen kabın kırpılmış yazısında denenir.
+        for (const t of metinBul(/can make mistakes/i, document.body, 12)) {
           const el = t.parentElement;
           if (!el || el.closest(MESAJ_ICI) || el.closest('[' + AT + ']') || UI_HOSTS.has(el)) continue;
           const tam = (el.textContent || '').trim();
@@ -8691,6 +8720,9 @@
   const DEGISIKLIK = (function () {
     const VERI = [
     // @@CHG-BASLA
+    {"s": "2612-05b", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Yükleme hatası izi: uyarıdan önceki 3 dakikada claude.ai'nin konsola yazdığı hataları ve yakalanmamış hataları Tanı raporuna yazar.", "en": "Load error trace: the Diagnostics report lists console errors and uncaught errors from claude.ai in the 3 minutes before the warning."}]},
+    {"s": "2612-05a", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Yükleme hatası izi: uyarıdan önceki 10 dakikada başarısız olan claude.ai isteklerini (adres, durum kodu) Tanı raporuna yazar.", "en": "Load error trace: the Diagnostics report lists claude.ai requests that failed in the 10 minutes before the warning (address, status code)."}]},
+    {"s": "2612-04c", "t": "2026-12-04", "m": [{"k": "duzeldi", "tr": "Sayfayı sadeleştir: \"Claude is AI and can make mistakes.\" yeni yerinde (sohbet kutusunun içindeki bağlantı) de gizlenir. Gizleme claude.ai stili yeniden yazsa da sürer.", "en": "Simplify page: \"Claude is AI and can make mistakes.\" is hidden in its new place (the link inside the message box) too. Hiding holds even if claude.ai rewrites the style."}, {"k": "duzeldi", "tr": "Yükleme hatası izi: yazdığın ya da yapıştırdığın metindeki \"Couldn't load some features\" artık uyarı sayılmaz. Eski yanlış kayıtlar raporda gösterilmez.", "en": "Load error trace: \"Couldn't load some features\" in text you type or paste is no longer counted as a warning. Earlier false entries are hidden in the report."}, {"k": "yeni", "tr": "Yükleme hatası izi: yüklenemeyen betiği sayfaya hangi kodun eklediği (ekleyen) Tanı raporunda yazar.", "en": "Load error trace: the Diagnostics report names the code that added a script which failed to load (added by)."}]},
     {"s": "2612-04b", "t": "2026-12-04", "m": [{"k": "degisti", "tr": "Yükleme hatası izi: yüklenemeyen betiğin etiketini (öznitelikler, yeri) ve uyarı alanlarında çıkan her yeni yazıyı da kaydeder; uyarı farklı yazıyla çıksa da görülür.", "en": "Load error trace: also records the failed script's tag (attributes, location) and every new text in alert areas, so a differently worded banner is still seen."}]},
     {"s": "2612-04a", "t": "2026-12-04", "m": [{"k": "yeni", "tr": "Yükleme hatası izi: claude.ai \"Couldn't load some features\" ya da \"This page is out of date\" gösterince sayfanın ve sunucunun sürümünü, yüklenemeyen dosyaları kaydeder. Sonuç ve olası neden Tanı raporunda çıkar.", "en": "Load error trace: when claude.ai shows \"Couldn't load some features\" or \"This page is out of date\", records the page and server builds and files that failed to load. The result and likely cause appear in the Diagnostics report."}]},
     {"s": "2612-03b", "t": "2026-12-03", "m": [{"k": "duzeldi", "tr": "Yeni sol menüde kullanım göstergesi \"Kenar çubuğunu gizle\" düğmesinin altında kalıyordu. Gösterge artık \"Claude\" başlığının altında duruyor.", "en": "In the new sidebar the usage meter sat under the \"Hide sidebar\" button. It now sits below the \"Claude\" header."}]},
@@ -9812,34 +9844,87 @@
     health() {
       const l = ayarOku('yuklemeIzi', []);
       const olaylar = Array.isArray(l) ? l : [];
-      const uyarilar = olaylar.filter(o => o.tur === 'uyari');
+      // 2612-04c: eski sürümün kullanıcı metninden yanlış yakaladığı kayıtlar sayılmaz.
+      const uyarilar = olaylar.filter(o => o.tur === 'uyari' && /^(Couldn[’']t load|This page is out of date)/i.test(o.metin || ''));
       if (!olaylar.length) return { tamam: true, metin: _('Kayıt yok · izleniyor') };
       const son = uyarilar[uyarilar.length - 1];
       let sonuc = _('neden henüz belli değil');
       if (son) {
         if (son.yeniSurum && son.yeniSurum !== son.surum) sonuc = _('neden: claude.ai yeni sürüm yayınladı, sekme eski sürümde kaldı');
         else if (son.dosyaHatasi > 0) sonuc = _('neden: sayfanın dosyaları yüklenemedi (ağ, eklenti ya da engelleyici)');
+        else if (Array.isArray(son.istekler) && son.istekler.length) sonuc = _('neden: claude.ai isteği başarısız oldu (adresler aşağıda)');
         else if (son.yeniSurum) sonuc = _('sürüm aynı, dosya hatası yok: neden claude.ai tarafında');
       }
       const saat = t => new Date(t).toLocaleString('tr-TR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
       return {
         tamam: true,
         metin: _f('{0} uyarı, {1} olay kayıtlı', uyarilar.length, olaylar.length) + ' · ' + sonuc,
-        ayrinti: (() => { const il = ayarOku('yuklemeIziIleti', []); return (Array.isArray(il) && il.length ? [_('uyarı alanı yazıları') + ':'].concat(il.slice(-6).reverse().map(o => '  ' + saat(o.t) + ' · ' + o.metin)) : []); })().concat(olaylar.slice(-8).reverse().map(o => saat(o.t) + ' · ' + o.tur + ' · ' + o.metin + (o.etiket ? ' · ' + _('betik etiketi') + ': ' + o.etiket : '') +
+        ayrinti: (() => { const il = ayarOku('yuklemeIziIleti', []); return (Array.isArray(il) && il.length ? [_('uyarı alanı yazıları') + ':'].concat(il.slice(-6).reverse().map(o => '  ' + saat(o.t) + ' · ' + o.metin)) : []); })().concat(olaylar.filter(o => o.tur !== 'uyari' || uyarilar.includes(o)).slice(-8).reverse().map(o => saat(o.t) + ' · ' + o.tur + ' · ' + o.metin + (o.etiket ? ' · ' + _('betik etiketi') + ': ' + o.etiket : '') +
           (o.tur === 'uyari' ? ' · ' + _f('sayfa {0} dk açık', o.yas) + ' · ' + _f('sayfa sürümü {0}', o.surum || '?') +
             ' · ' + _f('sunucu sürümü {0}', o.yeniSurum || '?') + ' · ' + _f('son 10 dk dosya hatası {0}', o.dosyaHatasi) +
-            ' · ' + (o.cevrimici ? _('çevrimiçi') : _('çevrimdışı')) + (o.gizli ? ' · ' + _('sekme arka plandaydı') : '') : '')))
+            ' · ' + (o.cevrimici ? _('çevrimiçi') : _('çevrimdışı')) + (o.gizli ? ' · ' + _('sekme arka plandaydı') : '') +
+            (Array.isArray(o.istekler) ? ' · ' + _f('son 10 dk başarısız istek {0}', o.istekler.length) +
+              (o.istekler.length ? ': ' + o.istekler.join(' | ') : '') : '') +
+            (Array.isArray(o.konsol) ? ' · ' + _f('son 3 dk konsol hatası {0}', o.konsol.length) +
+              (o.konsol.length ? ': ' + o.konsol.join(' | ') : '') : '') : '')))
       };
     },
     on(ctx) {
-      const UYARI_RE = /Couldn[’']t load some features|This page is out of date/i;
+      const UYARI_BAS_RE = /^(Couldn[’']t load some features|This page is out of date)/i;
       const dosyaHatalari = [];
+      // 2612-04d: başarısız istekler bellekte tutulur (son 10 dk, en çok 40); uyarı gelince olaya eklenir.
+      const istekHatalari = [];
+      const kisaAdres = u => { try { u = new URL(u, location.origin); } catch (e) { return String(u).slice(0, 90); }
+        return (u.origin === location.origin ? '' : u.host) + u.pathname.replace(/[0-9a-f]{8}-[0-9a-f-]{27,}/gi, '<id>').replace(/\/[0-9a-f]{16,}(?=\/|$)/gi, '/<id>').slice(0, 90); };
+      /* 2612-05b: claude.ai'nin konsola yazdığı hatalar ve yakalanmamış hatalar (son 10 dk, en çok 30).
+         console.error / console.warn sarılır, asıl işlev her zaman çağrılır; kapatılınca geri alınır. */
+      const konsolHatalari = [];
+      const konsolEkle = (tur, x) => {
+        try {
+          const simdi = Date.now();
+          const m = x.map(v => v instanceof Error ? (v.name + ': ' + v.message) : (typeof v === 'string' ? v : (() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })()))
+            .join(' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+          if (!m || /cls|Claude Suite/i.test(m.slice(0, 20))) return;
+          while (konsolHatalari.length && (simdi - konsolHatalari[0].t > 600000 || konsolHatalari.length >= 30)) konsolHatalari.shift();
+          konsolHatalari.push({ t: simdi, m: tur + ' ' + m });
+        } catch (e) { /* kayıt alınamazsa sayfa etkilenmez */ }
+      };
+      for (const ad of ['error', 'warn']) {
+        const asil = console[ad];
+        if (typeof asil !== 'function') continue;
+        const sarili = function (...a) { konsolEkle(ad === 'error' ? 'hata' : 'uyarı', a); return asil.apply(this, a); };
+        console[ad] = sarili;
+        ctx.undo(() => { if (console[ad] === sarili) console[ad] = asil; });
+      }
+      ctx.on(window, 'error', e => { if (e && !(e.target && e.target.tagName)) konsolEkle('yakalanmadı', [e.error || e.message || '?']); });
+      ctx.on(window, 'unhandledrejection', e => konsolEkle('reddedildi', [(e && e.reason) || '?']));
+      ctx.undo(NET.hataDinle((yontem, url, durum) => {
+        const simdi = Date.now();
+        while (istekHatalari.length && (simdi - istekHatalari[0].t > 600000 || istekHatalari.length >= 40)) istekHatalari.shift();
+        istekHatalari.push({ t: simdi, m: yontem + ' ' + kisaAdres(url) + ' · ' + durum });
+      }));
       const surum = () => document.documentElement.getAttribute('data-build-id') || '';
       function kaydet(o) {
         const l = ayarOku('yuklemeIzi', []);
         const liste = Array.isArray(l) ? l : [];
         liste.push(Object.assign({ t: Date.now(), yol: location.pathname.replace(/[0-9a-f-]{36}/gi, '<id>') }, o));
         ayarYaz('yuklemeIzi', liste.slice(-30));
+      }
+      /* 2612-04c: betik etiketini kim ekledi? appendChild / insertBefore / append sarılır; src'li <script>
+         eklenince yığın izinin ilk 3 dış satırı (Claude Suite'in kendi satırları hariç) saklanır. Hata olursa
+         dosya kaydına "ekleyen" olarak yazılır. Sarma kapatılınca geri alınır. */
+      const ekleyen = new WeakMap();
+      const izAl = () => String(new Error().stack || '').split('\n').map(x => x.trim()).filter(x => x && !/ClaudeSuite|userscript|Tampermonkey|moz-extension|chrome-extension:\/\/dhdg|^Error/i.test(x) && !/izAl|sarili/.test(x))
+        .slice(0, 3).map(x => x.replace(/^.*?@/, '').replace(/^at\s+/, '').replace(/^https?:\/\/[^/]+/, '').replace(/\?[^:]*/, '').slice(-90)).join(' ← ') || '?';
+      for (const [sahip, ad] of [[Node.prototype, 'appendChild'], [Node.prototype, 'insertBefore'], [Element.prototype, 'append'], [Element.prototype, 'prepend']]) {
+        const asil = sahip[ad];
+        if (typeof asil !== 'function') continue;
+        const sarili = function (...a) {
+          try { for (const x of a) if (x && x.tagName === 'SCRIPT' && (x.src || x.getAttribute('src'))) ekleyen.set(x, izAl()); } catch (_e) { /* iz alınamazsa sayfa etkilenmez */ }
+          return asil.apply(this, a);
+        };
+        sahip[ad] = sarili;
+        ctx.undo(() => { if (sahip[ad] === sarili) sahip[ad] = asil; });
       }
       // Yüklenemeyen betik, stil ve modül dosyaları (yakalama evresinde; bunlar kabarcıklanmaz).
       ctx.on(window, 'error', e => {
@@ -9852,7 +9937,8 @@
         // Etiketin kendisi: öznitelikler ve nereye eklendiği; kimin eklediğini ayırt etmek için.
         const oz = [...el.attributes].filter(a => a.name !== 'nonce').map(a => a.name + (a.value && a.name !== 'src' && a.name !== 'href' ? '=' + a.value.slice(0, 40) : '')).join(' ');
         const yer = el.parentNode ? (el.parentNode.nodeName.toLowerCase() + (el.parentNode.id ? '#' + el.parentNode.id : '')) : 'bağsız';
-        kaydet({ tur: 'dosya', metin: el.tagName.toLowerCase() + ' ' + kisa, etiket: '[' + oz + '] @' + yer + (el.nonce ? ' nonce' : '') });
+        kaydet({ tur: 'dosya', metin: el.tagName.toLowerCase() + ' ' + kisa, etiket: '[' + oz + '] @' + yer + (el.nonce ? ' nonce' : '') +
+          (ekleyen.has(el) ? ' · ' + _('ekleyen') + ': ' + ekleyen.get(el) : ' · ' + _('ekleyen') + ': ' + _('HTML içinde ya da iz alınamadı')) });
       }, true);
       ctx.on(window, 'unhandledrejection', e => {
         const m = String((e.reason && (e.reason.message || e.reason)) || '');
@@ -9867,14 +9953,20 @@
         if (!document.body) return;
         const yz = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
         for (let n = yz.nextNode(); n; n = yz.nextNode()) {
-          if (!UYARI_RE.test(n.nodeValue)) continue;
+          // 2612-04c: kullanıcının yazdığı ya da yapıştırdığı metin uyarı sayılmasın: düğüm uyarıyla başlamalı ve kısa olmalı.
+          const dv = n.nodeValue.trim();
+          if (dv.length > 140 || !UYARI_BAS_RE.test(dv)) continue;
           const el = n.parentElement;
-          if (!el || goruldu.has(el) || el.closest('#claude-usage-hud, [data-is-streaming], .font-claude-response, [data-testid="user-message"]')) continue;
+          if (!el || goruldu.has(el) || el.closest(MESAJ_ICI + ', #claude-usage-hud, form, fieldset, [contenteditable]')) continue;
           goruldu.add(el);
           const simdi = Date.now();
           const olay = { tur: 'uyari', metin: n.nodeValue.trim().slice(0, 60), surum: surum(),
             yas: Math.round(performance.now() / 60000), dosyaHatasi: dosyaHatalari.filter(t => simdi - t < 600000).length,
-            cevrimici: navigator.onLine, gizli: document.hidden };
+            cevrimici: navigator.onLine, gizli: document.hidden,
+            konsol: konsolHatalari.filter(h => simdi - h.t < 180000).slice(-6)
+              .map(h => new Date(h.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }) + ' ' + h.m),
+            istekler: istekHatalari.filter(h => simdi - h.t < 600000).slice(-8)
+              .map(h => new Date(h.t).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) + ' ' + h.m) };
           // Sunucudaki güncel sürüm: /new sayfasının html etiketindeki yayın kimliği.
           const bitir = yeni => { olay.yeniSurum = yeni || ''; kaydet(olay); gunluk('yuklemeIzi', olay.metin + ' · ' + olay.surum + ' → ' + (yeni || '?')); };
           if (origFetch) origFetch('/new', { credentials: 'include', cache: 'no-store' })
@@ -9888,7 +9980,7 @@
       function alanlar() {
         if (!document.body) return;
         for (const el of document.querySelectorAll(ALAN)) {
-          if (el.closest('#claude-usage-hud, [data-is-streaming], .font-claude-response, [data-testid="user-message"], [class^="cls"], [class*=" cls"]')) continue;
+          if (el.closest(MESAJ_ICI + ', #claude-usage-hud, form, [class^="cls"], [class*=" cls"]')) continue;
           const m = (el.textContent || '').replace(/\s+/g, ' ').trim();
           if (m.length < 6 || m.length > 240 || iletiGoruldu.has(m)) continue;
           iletiGoruldu.add(m);
