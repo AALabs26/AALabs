@@ -3,7 +3,7 @@
 // @name:tr      Claude Suite
 // @name:en      Claude Suite
 // @namespace    aalabs.claude-suite
-// @version      26.12.5.2
+// @version      26.12.5.5
 // @description  claude.ai için AALabs araç takımı: kullanım göstergesi, proje etiketleri ve filtresi, başlık kodu, mesaj saatleri, şablonlar, komut paleti. Türkçe ve İngilizce; her özellik Ayarlar'dan ayrı açılıp kapanır.
 // @author       AALabs
 // @match        https://claude.ai/*
@@ -47,7 +47,7 @@
 
   const UYGULAMA_ADI = 'Claude Suite';
   const UYGULAMA_ID = 'AALabs.ClaudeSuite';
-  const SURUM = '2612-05b';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
+  const SURUM = '2612-05e';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
   const TEMA_SURUM = '1.8.0';
   const IKON_KODU = 'CLS';
   /* 2611-29b: elle seçilen ikon (F: balon + parıltı). @icon ve sağ alttaki Ayarlar düğmesi aynı çizimi kullanır.
@@ -3824,7 +3824,9 @@
        Doygunluk/açıklık %64/%46: bu değerde on bir tonun hepsi siyah ya da
        beyaz yazıyla en az 5.3:1 kontrast veriyor (WCAG AA eşiği 4.5).
        Yazı rengi sabit bir kurala değil, dolgunun gerçek parlaklığına bakar. */
-    const HUES = [220, 8, 165, 292, 45, 258, 105, 325, 195, 350, 28];
+    /* 2612-05e: ada göre renk alan projelerin tonları (mavi, kırmızı, altın, pembe) bu paletten çıkarıldı;
+       diğer projeler onlara benzemesin. Eski atamalar bir kez sıfırlanır. */
+    const HUES = [165, 292, 105, 195, 28, 258, 135];
     const SAT = 64, LIG = 46;
     const colorCache = new Map();
 
@@ -3848,8 +3850,8 @@
     }
 
     function slotFor(id) {
-      if (!store.hues) store.hues = {};
-      if (store.hues[id] !== undefined) return store.hues[id];
+      if (!store.hues || store.huesSurum !== '2612-05e') { store.hues = {}; store.huesSurum = '2612-05e'; }
+      if (store.hues[id] !== undefined && store.hues[id] < HUES.length) return store.hues[id];
       const used = new Array(HUES.length).fill(0);
       for (const k in store.hues) used[store.hues[k]]++;
       let best = 0;
@@ -3859,7 +3861,28 @@
       return best;
     }
 
+    /* 2612-05d: kullanıcının proje varsayılan renkleri (ada göre, büyük/küçük harf fark etmez).
+       Local AI için LUCAS ikon renkleri bekleniyor; gelene kadar ton paleti kullanılır. */
+    const PEMBE = [330, 340, 318, 350];
+    function adaGore(id) {
+      const ad = String((store.projects[id] && store.projects[id].name) || '').trim();
+      if (!ad) return null;
+      if (/^(recipe|tarif)/i.test(ad)) return { hue: -1, bg: '#d4af37', fg: '#000000', ratio: 9.9 };
+      if (/^zmash/i.test(ad)) return { hue: -1, bg: '#000000', fg: '#d4af37', ratio: 9.9, kalin: true };
+      if (/^aalabs/i.test(ad)) return { hue: -1, bg: '#1f5fbf', fg: '#ffffff', ratio: 6.3 };
+      if (/^uyap/i.test(ad)) return { hue: -1, bg: '#c62828', fg: '#ffffff', ratio: 5.6 };
+      if (/^olympos/i.test(ad)) return { hue: -1, bg: '#ffffff', fg: '#c62828', ratio: 5.6, kenar: '#c62828' };
+      if (/^grk/i.test(ad)) {
+        let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+        const hue = PEMBE[h % PEMBE.length];
+        return { hue, bg: 'rgb(' + hslToRgb(hue, 62, 42).join(',') + ')', fg: '#ffffff', ratio: 5 };
+      }
+      return null;
+    }
+
     function color(id) {
+      const ozel = adaGore(id);
+      if (ozel) return ozel;
       let v = colorCache.get(id);
       if (v) return v;
       const hue = HUES[slotFor(id)];
@@ -4211,6 +4234,8 @@
         chip.title = _('Proje') + ': ' + (p ? p.name : pid);
         chip.style.setProperty('background', s.bg, 'important');
         chip.style.setProperty('color', s.fg, 'important');
+        if (s.kalin) chip.style.setProperty('font-weight', '700', 'important');
+        if (s.kenar) chip.style.setProperty('border', '1px solid ' + s.kenar, 'important');
         return chip;
       }
 
@@ -8291,6 +8316,8 @@
           e.setAttribute(AT, pid);
           e.style.setProperty('background', c.bg, 'important');
           e.style.setProperty('color', c.fg, 'important');
+          if (c.kalin) e.style.setProperty('font-weight', '700', 'important');
+          if (c.kenar) e.style.setProperty('border', '1px solid ' + c.kenar, 'important');
           e.style.setProperty('padding', '1px 9px', 'important');
           e.style.setProperty('border-radius', '999px', 'important');
           e.style.setProperty('display', 'inline-block', 'important');
@@ -8720,6 +8747,9 @@
   const DEGISIKLIK = (function () {
     const VERI = [
     // @@CHG-BASLA
+    {"s": "2612-05e", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Recipe / Tarifler projesi altın zemin siyah yazı. Diğer projelerin renkleri artık mavi, kırmızı, altın ve pembe tonlarını kullanmaz.", "en": "Recipe / Tarifler project: gold with black text. Other projects no longer use blue, red, gold or pink tones."}]},
+    {"s": "2612-05d", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Proje etiketi varsayılan renkleri: ZMASH siyah zemin altın kalın yazı, AALabs mavi zemin beyaz yazı, UYAP kırmızı zemin beyaz yazı, Olympos beyaz zemin kırmızı yazı, GRK ile başlayan projeler pembe tonları.", "en": "Project tag default colours: ZMASH black with bold gold text, AALabs blue with white text, UYAP red with white text, Olympos white with red text, projects starting with GRK in shades of pink."}]},
+    {"s": "2612-05c", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Yükleme hatası izi: konsol hatalarının hangi dosyadan çıktığı (dosya, satır, yığın) Tanı raporunda yazar.", "en": "Load error trace: the Diagnostics report shows which file each console error came from (file, line, stack)."}]},
     {"s": "2612-05b", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Yükleme hatası izi: uyarıdan önceki 3 dakikada claude.ai'nin konsola yazdığı hataları ve yakalanmamış hataları Tanı raporuna yazar.", "en": "Load error trace: the Diagnostics report lists console errors and uncaught errors from claude.ai in the 3 minutes before the warning."}]},
     {"s": "2612-05a", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Yükleme hatası izi: uyarıdan önceki 10 dakikada başarısız olan claude.ai isteklerini (adres, durum kodu) Tanı raporuna yazar.", "en": "Load error trace: the Diagnostics report lists claude.ai requests that failed in the 10 minutes before the warning (address, status code)."}]},
     {"s": "2612-04c", "t": "2026-12-04", "m": [{"k": "duzeldi", "tr": "Sayfayı sadeleştir: \"Claude is AI and can make mistakes.\" yeni yerinde (sohbet kutusunun içindeki bağlantı) de gizlenir. Gizleme claude.ai stili yeniden yazsa da sürer.", "en": "Simplify page: \"Claude is AI and can make mistakes.\" is hidden in its new place (the link inside the message box) too. Hiding holds even if claude.ai rewrites the style."}, {"k": "duzeldi", "tr": "Yükleme hatası izi: yazdığın ya da yapıştırdığın metindeki \"Couldn't load some features\" artık uyarı sayılmaz. Eski yanlış kayıtlar raporda gösterilmez.", "en": "Load error trace: \"Couldn't load some features\" in text you type or paste is no longer counted as a warning. Earlier false entries are hidden in the report."}, {"k": "yeni", "tr": "Yükleme hatası izi: yüklenemeyen betiği sayfaya hangi kodun eklediği (ekleyen) Tanı raporunda yazar.", "en": "Load error trace: the Diagnostics report names the code that added a script which failed to load (added by)."}]},
@@ -9879,25 +9909,33 @@
       /* 2612-05b: claude.ai'nin konsola yazdığı hatalar ve yakalanmamış hatalar (son 10 dk, en çok 30).
          console.error / console.warn sarılır, asıl işlev her zaman çağrılır; kapatılınca geri alınır. */
       const konsolHatalari = [];
-      const konsolEkle = (tur, x) => {
+      // 2612-05c: hatanın çıktığı dosya ve yığın izinin ilk 3 satırı da yazılır (kimin kodu?).
+      const kisaYer = u => String(u || '').replace(/^.*?@/, '').replace(/^at\s+/, '').replace(/^https?:\/\/[^/]+/, '').replace(/\?[^:]*/, '').replace(/^moz-extension:\/\/[^/]+/, 'eklenti').slice(-70);
+      const yigin = (h, e) => {
+        const satirlar = [];
+        try { if (e && e.filename) satirlar.push(kisaYer(e.filename + ':' + e.lineno + ':' + e.colno)); } catch (x) {}
+        try { String((h && h.stack) || '').split('\n').map(x => x.trim()).filter(Boolean).slice(0, 3).forEach(x => satirlar.push(kisaYer(x))); } catch (x) { satirlar.push('yığın okunamadı'); }
+        return satirlar.length ? ' @ ' + [...new Set(satirlar)].join(' ← ') : ' @ ?';
+      };
+      const konsolEkle = (tur, x, ek) => {
         try {
           const simdi = Date.now();
           const m = x.map(v => v instanceof Error ? (v.name + ': ' + v.message) : (typeof v === 'string' ? v : (() => { try { return JSON.stringify(v); } catch (e) { return String(v); } })()))
-            .join(' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+            .join(' ').replace(/\s+/g, ' ').trim().slice(0, 120);
           if (!m || /cls|Claude Suite/i.test(m.slice(0, 20))) return;
           while (konsolHatalari.length && (simdi - konsolHatalari[0].t > 600000 || konsolHatalari.length >= 30)) konsolHatalari.shift();
-          konsolHatalari.push({ t: simdi, m: tur + ' ' + m });
+          konsolHatalari.push({ t: simdi, m: tur + ' ' + m + (ek || '') });
         } catch (e) { /* kayıt alınamazsa sayfa etkilenmez */ }
       };
       for (const ad of ['error', 'warn']) {
         const asil = console[ad];
         if (typeof asil !== 'function') continue;
-        const sarili = function (...a) { konsolEkle(ad === 'error' ? 'hata' : 'uyarı', a); return asil.apply(this, a); };
+        const sarili = function (...a) { konsolEkle(ad === 'error' ? 'hata' : 'uyarı', a, a.find(v => v instanceof Error) ? yigin(a.find(v => v instanceof Error)) : ''); return asil.apply(this, a); };
         console[ad] = sarili;
         ctx.undo(() => { if (console[ad] === sarili) console[ad] = asil; });
       }
-      ctx.on(window, 'error', e => { if (e && !(e.target && e.target.tagName)) konsolEkle('yakalanmadı', [e.error || e.message || '?']); });
-      ctx.on(window, 'unhandledrejection', e => konsolEkle('reddedildi', [(e && e.reason) || '?']));
+      ctx.on(window, 'error', e => { if (e && !(e.target && e.target.tagName)) konsolEkle('yakalanmadı', [e.error || e.message || '?'], yigin(e.error, e)); });
+      ctx.on(window, 'unhandledrejection', e => konsolEkle('reddedildi', [(e && e.reason) || '?'], yigin(e && e.reason)));
       ctx.undo(NET.hataDinle((yontem, url, durum) => {
         const simdi = Date.now();
         while (istekHatalari.length && (simdi - istekHatalari[0].t > 600000 || istekHatalari.length >= 40)) istekHatalari.shift();
