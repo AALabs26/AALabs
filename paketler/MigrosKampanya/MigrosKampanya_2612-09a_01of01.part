@@ -3,10 +3,13 @@
 // @name:tr      AALabs Online Market
 // @name:en      AALabs Online Market
 // @namespace    aalabs
-// @version      26.11.14.11
-// @description  Migros'ta çoklu alım kampanyalarında ürün başı ve toplam fiyatı yazar; ürün, marka ve grup gizler; Claude'a sorma, üretici, fiyat geçmişi, en ucuz birim fiyat ve sepet özeti ekler.
+// @version      26.12.9.1
+// @description  Online marketlerde (Migros, CarrefourSA, A101, Sarıyer Market) kampanyalı ürün başı ve toplam fiyat; ürün, marka, terim gizleme; Claude'a sorma, sıralama, toplu seçim.
 // @match        https://www.migros.com.tr/*
-// @icon         data:image/png;base64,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
+// @match        https://www.carrefoursa.com/*
+// @match        https://www.a101.com.tr/*
+// @match        https://www.sariyermarket.com/*
+// @icon         data:image/png;base64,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
 // @updateURL    http://127.0.0.1:47815/u/AALabs.MigrosKampanya.user.js
 // @downloadURL  http://127.0.0.1:47815/u/AALabs.MigrosKampanya.user.js
 // @grant        GM_getValue
@@ -21,10 +24,19 @@
 // @run-at       document-start
 // @noframes
 // @aalabs-ikon  MRK
+// @aalabs-renk  #008A1E
 // ==/UserScript==
 
 /* AALabs Online Market (MRK; eski adı Migros Kampanya / MGK) — app-lab · 2611-02c
  * Kayıt anahtarı @name "AALabs Migros Kampanya" değişmez: değişirse Tampermonkey yeni betik sayar, ayarlar ve gizlenenler kaybolur.
+ * 2612-09a: fiyat geçmişi 60 gün; yalnız fiyat değişince kayıt (eski günlük kayıt taşınır); kartta 60 günün grafiği,
+ *   son değişim ve 60 günün en düşüğü; tıklayınca tarih–fiyat paneli; Ayarlar'da Fiyat geçmişini sil.
+ *   Tasarım kapısı (2026-12-09): tasarım onay · MRK son · Kart B · Karşı E · Ayrıntı A · Fiyat A · Kayıt A · Eşik A · +E5 · Çıkar yok
+ * 2611-29a: uygulama ikonu: Migros yeşilinin koyulaştırılmışı üzerinde beyaz market sepeti (Lucide
+ *   shopping-basket; kaynak ikon.svg); uygulama rengi başlıktaki @aalabs-renk.
+ *   Tasarım kapısı (2026-11-29): tasarım onay · MRK son · Simge B · Renk B · Ekle yok · Çıkar yok
+ * 2611-18a: CarrefourSA, A101 ve Sarıyer Market'te de çalışır. Site başına kart, kimlik, ürün verisi kuralı (SITE);
+ *   kimlikler site önekli (csa-, a101-, sm-); "100 TL ve üzeri %60" türü sepet indirimi; ₺ önekli ve bölünmüş fiyat okuma.
  * 2611-14k: gizli şerit düğmeleri kart genişliğine sığar (alt satıra geçer); sondaki satırda Hepsini geri getir (iki adımlı onay).
  * 2611-14j: favori (kalbi dolu) ürün hiçbir kuralla gizlenmez (kullanıcı kuralı).
  * 2611-14i: kartlarda seçim kutusu + seçim çubuğu (seçilenleri gizle, Claude'a sor); gizli üründe Göster (geçici), sonda Hepsini göster.
@@ -58,7 +70,7 @@
 (function () {
   'use strict';
 
-  const SURUM = '2611-14k';
+  const SURUM = '2612-09a';
   const KOD = 'MRK';
   const ONEK = 'aalabs-mrk';
   const UYGULAMA = 'AALabs.MigrosKampanya';
@@ -96,11 +108,11 @@
       kutuEtiket: (n, t, u) => `Kampanya hesabı: ${n} adet toplam ${t} TL, ürün başı ${u} TL`,
       tSite: 'Sayfa', tRozet: 'Kampanya rozeti', tKart: 'Çözülen kart', tFiyat: 'Fiyatı bulunamayan', tBirim: 'Birim fiyat', tAdet: 'Sepet adedi',
       tGorsel: 'İndirim yüzdesi', tSirala: 'Sıralama', tTanimsiz: 'Tanınmayan rozet', tOrnek: 'Örnek', tAcik: 'açık', tKapali: 'kapalı', tBekliyor: 'bekliyor (sayfada kampanya yok)',
-      tSiralaYok: 'liste kabı flex/grid değil', tHata: 'Son hata', o_gizle: 'Ürün gizleme (fiyatın altında Gizle düğmesi)', o_ai: 'Migros yapay zekâ asistanını (Maya) gizle', gizleUrun: 'Bu ürünü gizle', gizleMarka: (a) => `Markayı gizle: ${a}`, gizleGrup: (a) => `Ürün grubunu gizle: ${a}`, bilgiYok: 'Marka ve grup bilgisi yükleniyor. Biraz sonra yeniden dene.', gizlendiMarka: (mk, a) => `Gizlendi (marka: ${mk}): ${a}`, gizlendiGrup: (gr, a) => `Gizlendi (grup: ${gr}): ${a}`, markayiGetir: 'Markayı geri getir', grubuGetir: 'Grubu geri getir', tMarkalar: 'Markalar', tGruplar: 'Ürün grupları', tUrunler: 'Ürünler', tAd: 'Ad', tBilgi: 'Marka/grup bilgisi', tAi: 'Yapay zekâ asistanı', gizleDug: 'Gizle', gizlendi: (a) => `Gizlendi: ${a}`, geriGetir: 'Geri getir', bGizli: 'Gizlenenler', gizliYok: 'Gizlenen ürün, marka ya da grup yok.', gizliSayac: (n) => `${n} ürün gizli`, gizleEtiket: (a) => `${a} ürününü gizle`, tUrun: 'Ürün', tTarih: 'Tarih', tGizli: 'Gizli ürün sayfada / gizleme kuralı', hepsiniGetir: 'Hepsini geri getir', moneyIle: '(Money ile)', sepetteIle: '(sepette)', gizlendiTerim: (tm, a) => `Gizlendi (terim: ${tm}): ${a}`, terimiGetir: 'Terimi kaldır', yalnizBunu: 'Yalnız bunu göster', tTerimler: 'Terimler', tIstisnalar: 'İstisnalar · hiç gizlenmez', istisnaNot: 'Marka, terim ya da grup kuralına uysa da görünür. Ürün adı, linki ya da terim yazılabilir.', tTerim: 'Terim', tHaric: 'Hariç (bu da geçerse görünür)', haricEkle: 'hariç ekle', ekleDug: 'Ekle', kaldir: 'Kaldır', phMarka: 'Marka adı ekle', phTerim: 'Terim ekle (virgülle birden çok; -sözcük: hariç)', phUrun: 'Ürün adı ya da linki ekle', phIstisna: 'Ürün adı, linki ya da terim ekle', eslesen: (n) => `Bu sayfada ${n} ürün eşleşiyor`, temizle: (n) => `Gereksiz ürün kayıtlarını kaldır (${n})`, temizlendi: (n) => `${n} ürün kaydı başka bir kuralla zaten gizliydi; kaldırıldı.`, gDisa: 'Dışa aktar', gIce: 'İçe aktar', gIceTamam: 'Gizlenenler içe aktarıldı.', gIceHata: 'Dosya okunamadı. Online Market gizlenenler dosyası mı?', terimOner: "Claude'dan terim öner", tMoney: 'Money / sepette fiyatı',
-      o_uretici: 'Market markalı üründe üretici firma', o_sor: "Claude'a sor düğmeleri (kartta ve sağ altta)", o_baska: 'Diğer marketlerde ara düğmesi', o_gecmis: 'Fiyat geçmişi (30 günün en düşüğü)', o_enucuz: 'En ucuz birim fiyat rozeti', o_ozet: 'Sepet özeti (sağ altta)',
+      tSiralaYok: 'liste kabı flex/grid değil', tHata: 'Son hata', o_gizle: 'Ürün gizleme (fiyatın altında Gizle düğmesi)', o_ai: 'Migros yapay zekâ asistanını (Maya) gizle', gizleUrun: 'Bu ürünü gizle', gizleMarka: (a) => `Markayı gizle: ${a}`, gizleGrup: (a) => `Ürün grubunu gizle: ${a}`, bilgiYok: 'Marka ve grup bilgisi yükleniyor. Biraz sonra yeniden dene.', gizlendiMarka: (mk, a) => `Gizlendi (marka: ${mk}): ${a}`, gizlendiGrup: (gr, a) => `Gizlendi (grup: ${gr}): ${a}`, markayiGetir: 'Markayı geri getir', grubuGetir: 'Grubu geri getir', tMarkalar: 'Markalar', tGruplar: 'Ürün grupları', tUrunler: 'Ürünler', tAd: 'Ad', tBilgi: 'Marka/grup bilgisi', tAi: 'Yapay zekâ asistanı', gizleDug: 'Gizle', gizlendi: (a) => `Gizlendi: ${a}`, geriGetir: 'Geri getir', bGizli: 'Gizlenenler', gizliYok: 'Gizlenen ürün, marka ya da grup yok.', gizliSayac: (n) => `${n} ürün gizli`, gizleEtiket: (a) => `${a} ürününü gizle`, tUrun: 'Ürün', tTarih: 'Tarih', tGizli: 'Gizli ürün sayfada / gizleme kuralı', hepsiniGetir: 'Hepsini geri getir', moneyIle: '(Money ile)', sepetteIle: '(sepette)', esikIle: (t) => `(${t} TL ve üzeri sepette)`, gizlendiTerim: (tm, a) => `Gizlendi (terim: ${tm}): ${a}`, terimiGetir: 'Terimi kaldır', yalnizBunu: 'Yalnız bunu göster', tTerimler: 'Terimler', tIstisnalar: 'İstisnalar · hiç gizlenmez', istisnaNot: 'Marka, terim ya da grup kuralına uysa da görünür. Ürün adı, linki ya da terim yazılabilir.', tTerim: 'Terim', tHaric: 'Hariç (bu da geçerse görünür)', haricEkle: 'hariç ekle', ekleDug: 'Ekle', kaldir: 'Kaldır', phMarka: 'Marka adı ekle', phTerim: 'Terim ekle (virgülle birden çok; -sözcük: hariç)', phUrun: 'Ürün adı ya da linki ekle', phIstisna: 'Ürün adı, linki ya da terim ekle', eslesen: (n) => `Bu sayfada ${n} ürün eşleşiyor`, temizle: (n) => `Gereksiz ürün kayıtlarını kaldır (${n})`, temizlendi: (n) => `${n} ürün kaydı başka bir kuralla zaten gizliydi; kaldırıldı.`, gDisa: 'Dışa aktar', gIce: 'İçe aktar', gIceTamam: 'Gizlenenler içe aktarıldı.', gIceHata: 'Dosya okunamadı. Online Market gizlenenler dosyası mı?', terimOner: "Claude'dan terim öner", tMoney: 'Money / sepette fiyatı',
+      o_uretici: 'Market markalı üründe üretici firma', o_sor: "Claude'a sor düğmeleri (kartta ve sağ altta)", o_baska: 'Diğer marketlerde ara düğmesi', o_gecmis: 'Fiyat geçmişi (60 gün: grafik, son değişim, en düşük fiyat)', o_enucuz: 'En ucuz birim fiyat rozeti', o_ozet: 'Sepet özeti (sağ altta)',
       sorDug: "Claude'a sor", sayfaSor: "Bu sayfayı Claude'a sor", sorAcildi: "İstek panoya da kopyalandı. Claude açılıyor.", sorUzun: "İstek uzun: panoya kopyalandı. Claude'da Ctrl+V ile yapıştır.", sorEtiket: (a) => `${a} ürününü Claude'a sor`,
       baskaDug: 'Diğer marketlerde', baskaEtiket: (a) => `${a} ürününü diğer marketlerde ara`, uretici: (a) => `Üretici: ${a}`,
-      gecmisEnDusuk: (t) => `30 günün en düşüğü: ${t} TL`, gecmisSimdi: '30 günün en düşüğü: şimdi', enUcuz: 'En ucuz birim fiyat',
+      gecmisEnDusuk: (t) => `30 günün en düşüğü: ${t} TL`, gecmisSimdi: '30 günün en düşüğü: şimdi', gecmis60: (t) => `60 günün en düşüğü: ${t} TL`, gecmis60Simdi: '60 günün en düşüğü: şimdi', gecmisDegisim: (t, o, g) => `${t} TL (${o}) · ${gunYaz(g, true)} beri`, gecmisAc: 'Fiyat geçmişi', gecmisAcEtiket: (a) => `${a} fiyat geçmişini aç`, gecmisBaslik: (a) => `${a} · fiyat geçmişi (60 gün)`, tEtkin: 'Etkin fiyat', gecmisOzet: (n) => `Fiyat geçmişi: ${n} ürün kayıtlı · 60 gün saklanır · yalnız bu tarayıcıda`, gecmisSilDug: 'Fiyat geçmişini sil', gecmisSilOnay: (n) => `${n} ürünün geçmişi silinecek. Onaylamak için yeniden bas.`, gecmisSilindi: 'Fiyat geçmişi silindi.', enUcuz: 'En ucuz birim fiyat',
       ozetBaslik: 'Sepet özeti', ozetSatir: (a, q, k, kamp, kaz) => `${a} × ${q} → ${k} adet daha eklersen ${kamp} tamamlanır (+${kaz} TL kazanç)`, ozetKapat: 'Özeti kapat',
       katli: (n, acik) => acik ? `${n} gizli ürün (sonda)` : `${n} gizli ürün sonda`, katliAc: 'Şeritleri aç', katliKapa: 'Şeritleri kapat', gosterDug: 'Göster', geciciGoster: 'Gizli · geçici gösteriliyor', tekrarGizle: 'Tekrar gizle', hepsiniGoster: 'Hepsini göster', hepsiniGizle: 'Hepsini gizle', hepsiniGeriGetir: 'Hepsini geri getir', geriGetirOnay: (n) => `Emin misin? ${n} kural kalkar`, kuralKalkti: (n) => `${n} gizleme kuralı kaldırıldı.`, seciliSayi: (n) => `${n} ürün seçili`, seciliGizle: 'Seçilenleri gizle', seciliSor: "Seçilenleri Claude'a sor", secimTemizle: 'Seçimi temizle', secEtiket: (a) => `Seç: ${a}`,
       menuSayfaSor: "Bu sayfayı Claude'a sor (C)", menuMarka: 'Markaya göre sırala (M)', siralaYok: 'Sırala', siralaMarkaAcik: 'Sıralama: marka ✓', siraSite: 'Sitenin sırası', siraFiyat: 'Ürün başı fiyat (ucuzdan pahalıya)', siraMarka: 'Marka (aynı marka bir arada, içinde ucuzdan pahalıya)', tUretici: 'Üretici', tGecmis: 'Fiyat geçmişi', tEnUcuz: 'En ucuz birim', tOzet: 'Sepet özeti', tKayitli: 'ürün kayıtlı'
@@ -133,11 +145,11 @@
       kutuEtiket: (n, t, u) => `Deal: ${n} pcs total ${t} TL, ${u} TL per item`,
       tSite: 'Page', tRozet: 'Deal badge', tKart: 'Card read', tFiyat: 'Price not found', tBirim: 'Unit price', tAdet: 'Cart quantity',
       tGorsel: 'Discount percent', tSirala: 'Sorting', tTanimsiz: 'Unknown badge', tOrnek: 'Sample', tAcik: 'on', tKapali: 'off', tBekliyor: 'waiting (no deal on the page)',
-      tSiralaYok: 'list container is not flex/grid', tHata: 'Last error', o_gizle: 'Hide products (Hide button under the price)', o_ai: 'Hide the Migros AI assistant (Maya)', gizleUrun: 'Hide this product', gizleMarka: (a) => `Hide brand: ${a}`, gizleGrup: (a) => `Hide product group: ${a}`, bilgiYok: 'Brand and group info is loading. Try again shortly.', gizlendiMarka: (mk, a) => `Hidden (brand: ${mk}): ${a}`, gizlendiGrup: (gr, a) => `Hidden (group: ${gr}): ${a}`, markayiGetir: 'Restore brand', grubuGetir: 'Restore group', tMarkalar: 'Brands', tGruplar: 'Product groups', tUrunler: 'Products', tAd: 'Name', tBilgi: 'Brand/group info', tAi: 'AI assistant', gizleDug: 'Hide', gizlendi: (a) => `Hidden: ${a}`, geriGetir: 'Restore', bGizli: 'Hidden', gizliYok: 'No hidden products, brands or groups.', gizliSayac: (n) => `${n} hidden`, gizleEtiket: (a) => `Hide ${a}`, tUrun: 'Product', tTarih: 'Date', tGizli: 'Hidden on page / hide rules', hepsiniGetir: 'Restore all', moneyIle: '(with Money)', sepetteIle: '(in cart)', gizlendiTerim: (tm, a) => `Hidden (term: ${tm}): ${a}`, terimiGetir: 'Remove term', yalnizBunu: 'Show only this', tTerimler: 'Terms', tIstisnalar: 'Exceptions · never hidden', istisnaNot: 'Shown even if a brand, term or group rule matches. Type a product name, link or term.', tTerim: 'Term', tHaric: 'Except (shown if this also appears)', haricEkle: 'add exception', ekleDug: 'Add', kaldir: 'Remove', phMarka: 'Add brand name', phTerim: 'Add term (comma for several; -word: except)', phUrun: 'Add product name or link', phIstisna: 'Add product name, link or term', eslesen: (n) => `${n} products on this page match`, temizle: (n) => `Remove redundant product entries (${n})`, temizlendi: (n) => `${n} product entries were already hidden by another rule; removed.`, gDisa: 'Export', gIce: 'Import', gIceTamam: 'Hidden list imported.', gIceHata: 'Could not read the file. Is it an Online Market hidden list?', terimOner: 'Ask Claude for terms', tMoney: 'Money / in-cart price',
-      o_uretici: 'Maker of store-brand products', o_sor: 'Ask Claude buttons (on cards and bottom right)', o_baska: 'Search other stores button', o_gecmis: 'Price history (lowest in 30 days)', o_enucuz: 'Cheapest unit price badge', o_ozet: 'Cart summary (bottom right)',
+      tSiralaYok: 'list container is not flex/grid', tHata: 'Last error', o_gizle: 'Hide products (Hide button under the price)', o_ai: 'Hide the Migros AI assistant (Maya)', gizleUrun: 'Hide this product', gizleMarka: (a) => `Hide brand: ${a}`, gizleGrup: (a) => `Hide product group: ${a}`, bilgiYok: 'Brand and group info is loading. Try again shortly.', gizlendiMarka: (mk, a) => `Hidden (brand: ${mk}): ${a}`, gizlendiGrup: (gr, a) => `Hidden (group: ${gr}): ${a}`, markayiGetir: 'Restore brand', grubuGetir: 'Restore group', tMarkalar: 'Brands', tGruplar: 'Product groups', tUrunler: 'Products', tAd: 'Name', tBilgi: 'Brand/group info', tAi: 'AI assistant', gizleDug: 'Hide', gizlendi: (a) => `Hidden: ${a}`, geriGetir: 'Restore', bGizli: 'Hidden', gizliYok: 'No hidden products, brands or groups.', gizliSayac: (n) => `${n} hidden`, gizleEtiket: (a) => `Hide ${a}`, tUrun: 'Product', tTarih: 'Date', tGizli: 'Hidden on page / hide rules', hepsiniGetir: 'Restore all', moneyIle: '(with Money)', sepetteIle: '(in cart)', esikIle: (t) => `(cart ${t} TL or more)`, gizlendiTerim: (tm, a) => `Hidden (term: ${tm}): ${a}`, terimiGetir: 'Remove term', yalnizBunu: 'Show only this', tTerimler: 'Terms', tIstisnalar: 'Exceptions · never hidden', istisnaNot: 'Shown even if a brand, term or group rule matches. Type a product name, link or term.', tTerim: 'Term', tHaric: 'Except (shown if this also appears)', haricEkle: 'add exception', ekleDug: 'Add', kaldir: 'Remove', phMarka: 'Add brand name', phTerim: 'Add term (comma for several; -word: except)', phUrun: 'Add product name or link', phIstisna: 'Add product name, link or term', eslesen: (n) => `${n} products on this page match`, temizle: (n) => `Remove redundant product entries (${n})`, temizlendi: (n) => `${n} product entries were already hidden by another rule; removed.`, gDisa: 'Export', gIce: 'Import', gIceTamam: 'Hidden list imported.', gIceHata: 'Could not read the file. Is it an Online Market hidden list?', terimOner: 'Ask Claude for terms', tMoney: 'Money / in-cart price',
+      o_uretici: 'Maker of store-brand products', o_sor: 'Ask Claude buttons (on cards and bottom right)', o_baska: 'Search other stores button', o_gecmis: 'Price history (60 days: chart, last change, lowest price)', o_enucuz: 'Cheapest unit price badge', o_ozet: 'Cart summary (bottom right)',
       sorDug: 'Ask Claude', sayfaSor: 'Ask Claude about this page', sorAcildi: 'Request also copied. Opening Claude.', sorUzun: 'Long request: copied. Paste it in Claude with Ctrl+V.', sorEtiket: (a) => `Ask Claude about ${a}`,
       baskaDug: 'Other stores', baskaEtiket: (a) => `Search ${a} in other stores`, uretici: (a) => `Maker: ${a}`,
-      gecmisEnDusuk: (t) => `Lowest in 30 days: ${t} TL`, gecmisSimdi: 'Lowest in 30 days: now', enUcuz: 'Cheapest unit price',
+      gecmisEnDusuk: (t) => `Lowest in 30 days: ${t} TL`, gecmisSimdi: 'Lowest in 30 days: now', gecmis60: (t) => `Lowest in 60 days: ${t} TL`, gecmis60Simdi: 'Lowest in 60 days: now', gecmisDegisim: (t, o, g) => `${t} TL (${o}) · since ${gunYaz(g)}`, gecmisAc: 'Price history', gecmisAcEtiket: (a) => `Open price history of ${a}`, gecmisBaslik: (a) => `${a} · price history (60 days)`, tEtkin: 'Effective price', gecmisOzet: (n) => `Price history: ${n} products saved · kept 60 days · this browser only`, gecmisSilDug: 'Delete price history', gecmisSilOnay: (n) => `History of ${n} products will be deleted. Press again to confirm.`, gecmisSilindi: 'Price history deleted.', enUcuz: 'Cheapest unit price',
       ozetBaslik: 'Cart summary', ozetSatir: (a, q, k, kamp, kaz) => `${a} × ${q} → add ${k} more to complete ${kamp} (+${kaz} TL saved)`, ozetKapat: 'Close summary',
       katli: (n, acik) => acik ? `${n} hidden products (at the end)` : `${n} hidden products at the end`, katliAc: 'Open strips', katliKapa: 'Close strips', gosterDug: 'Show', geciciGoster: 'Hidden · shown for now', tekrarGizle: 'Hide again', hepsiniGoster: 'Show all', hepsiniGizle: 'Hide all', hepsiniGeriGetir: 'Restore all', geriGetirOnay: (n) => `Sure? ${n} rules will be removed`, kuralKalkti: (n) => `${n} hide rules removed.`, seciliSayi: (n) => `${n} selected`, seciliGizle: 'Hide selected', seciliSor: 'Ask Claude about selected', secimTemizle: 'Clear selection', secEtiket: (a) => `Select: ${a}`,
       menuSayfaSor: 'Ask Claude about this page (C)', menuMarka: 'Sort by brand (B)', siralaYok: 'Sort', siralaMarkaAcik: 'Sorted: brand ✓', siraSite: 'Site order', siraFiyat: 'Per-item price (low to high)', siraMarka: 'Brand (grouped, low to high within)', tUretici: 'Maker', tGecmis: 'Price history', tEnUcuz: 'Cheapest unit', tOzet: 'Cart summary', tKayitli: 'products saved'
@@ -281,6 +293,17 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
 .${ONEK}-claude img{all:unset;display:inline-block !important;width:14px !important;height:14px !important;padding:1px !important;border-radius:50% !important;background:${CLAUDE_ZEMIN} !important;box-sizing:content-box !important;flex:none}
 .${ONEK}-bilgi{all:unset;display:block !important;font:400 12px/1.4 ${yazi} !important;color:${c.metin2} !important}
 .${ONEK}-bilgi.${ONEK}-iyi{color:${c.basari} !important;font-weight:600 !important}
+.${ONEK}-gecmis{all:unset;display:flex !important;flex-direction:column;gap:2px;cursor:pointer;border-radius:4px !important}
+.${ONEK}-gecmis:focus-visible{outline:2px solid ${c.vurgu} !important;outline-offset:2px !important}
+.${ONEK}-gecmis:hover .${ONEK}-bilgi{text-decoration:underline !important}
+.${ONEK}-grafik{display:block !important;width:120px !important;height:28px !important;fill:none !important;stroke:${c.basari} !important;stroke-width:2 !important;stroke-linejoin:round !important}
+.${ONEK}-dus{all:unset;color:${c.basari} !important;font-weight:700 !important}
+.${ONEK}-art{all:unset;color:${c.hata} !important;font-weight:700 !important}
+.${ONEK}-gpanel{all:unset;display:block !important;padding:6px 8px !important;border:1px solid ${c.kenar} !important;border-radius:6px !important;background:${c.yuzey} !important;color:${c.metin} !important;font:400 12px/1.4 ${yazi} !important;cursor:default}
+.${ONEK}-gbaslik{all:unset;display:block !important;font:600 12px/1.4 ${yazi} !important;margin-bottom:4px !important}
+.${ONEK}-gpanel table{all:unset;display:table !important;width:100% !important;border-collapse:collapse !important}
+.${ONEK}-gpanel th,.${ONEK}-gpanel td{all:unset;display:table-cell !important;text-align:left !important;padding:2px 6px !important;border-bottom:1px solid ${c.ayirici} !important;font:400 12px/1.4 ${yazi} !important;color:${c.metin} !important}
+.${ONEK}-gpanel th{font-weight:600 !important}
 .${ONEK}-enucuz{all:unset;align-self:flex-start;display:inline-block !important;padding:0 6px !important;border-radius:4px !important;background:${c.basariBg} !important;color:${c.basari} !important;font:600 12px/20px ${yazi} !important}
 .${ONEK}-uretici{all:unset;display:block !important;font:400 12px/1.4 ${yazi} !important;color:${c.metin2} !important}
 .${ONEK}-sakli{display:none !important}
@@ -362,11 +385,14 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
     const sonuc = [];
     const w = document.createTreeWalker(kart, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
-      const v = sade(n.nodeValue);
+      let v = sade(n.nodeValue);
       if (!v || v.length > 20) continue;
-      const r = /^((?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})(?:\s*(?:TL|₺))?$/.exec(v);
+      // CarrefourSA: "74," + <span>"95 TL"</span> → iki metin birleşir
+      if (/^(?:\d{1,3}(?:\.\d{3})+|\d+),$/.test(v)) { const s2 = w.nextNode(); if (!s2) break; v = v + sade(s2.nodeValue); n = s2; }
+      const r = /^(?:₺\s*)?((?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})(?:\s*(?:TL|₺))?$/.exec(v);
       if (!r) continue;
-      const p = n.parentElement;
+      let p = n.parentElement;
+      if (p && /^(?:\d{1,3}(?:\.\d{3})+|\d+),/.test(sade(p.textContent)) === false && p.parentElement && /^(?:\d{1,3}(?:\.\d{3})+|\d+),\d{2}/.test(sade(p.parentElement.textContent))) p = p.parentElement; // bölünmüş fiyat: kapsayan öğe
       if (!p || p.closest(BIZIM) || (rozet && rozet.contains(p)) || !gorunurMu(p)) continue;
       const kurus = tlKurus(r[1]);
       if (!Number.isFinite(kurus) || kurus <= 0) continue;
@@ -386,7 +412,7 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
   function birimBul(kart) {
     const w = document.createTreeWalker(kart, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
-      if (!/TL\s*\//.test(n.nodeValue || '')) continue;
+      if (!/TL\s*\/|^\s*\/\s*[A-Za-zÇĞİÖŞÜçğıöşü]/.test(n.nodeValue || '')) continue;
       let e = n.parentElement;
       for (let i = 0; e && i < 3 && e !== kart; i++, e = e.parentElement) {
         if (e.closest(BIZIM)) break;
@@ -413,6 +439,7 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
   }
   // Sepet adedi: artı/eksi düğmeleri arasındaki sayı ya da sayı kutusu (ürün sepette değilse yok)
   function adetBul(kart, haric) {
+    if (!SITE.adet) return 0; // bu sitede adet kutusu sepete eklemeden önce de görünür: sepet adedi sayılmaz
     const inp = [...kart.querySelectorAll('input')].find(i => /^\d{1,3}$/.test(String(i.value || '').trim()) && gorunurMu(i) && dugmeArasindaMi(i, kart));
     if (inp) return Number(inp.value);
     const w = document.createTreeWalker(kart, NodeFilter.SHOW_TEXT);
@@ -455,18 +482,21 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
 
   // "Money ile" etiketi + yanındaki fiyat: indirimli fiyat sayılır (tek ürün, kampanya n = 1)
   const MONEY_RE = /^MONEY\s+İLE\s+((?:\d{1,3}(?:\.\d{3})+|\d+),\d{2})\s*(?:TL|₺)?$/;
+  const ESIK_RE = /^(\d{1,5})\s*(?:TL|₺)\s*VE\s*ÜZER[İI]\s*%\s*(\d{1,2})(?:\s*İNDİRİM)?$/;
   const SEPET_RE = /^(\d{1,5})\s*(?:TL|₺)\s*SEPETTE\s*(\d{1,3}(?:\.\d{3})*,\d{2}|\d+[.,]\d{2})\s*(?:TL|₺)?$/;
   function moneyleriBul(kok) {
     const bulunan = new Set();
     const w = document.createTreeWalker(kok, NodeFilter.SHOW_TEXT);
     for (let n = w.nextNode(); n; n = w.nextNode()) {
-      if (!/money|sepette/i.test(n.nodeValue || '') || (n.nodeValue || '').length > 40) continue;
+      if (!/money|sepette|üzeri|uzeri/i.test(n.nodeValue || '') || (n.nodeValue || '').length > 40) continue;
       for (let e = n.parentElement, i = 0; e && i < 5; i++, e = e.parentElement) {
         if (e.closest(BIZIM)) break;
         const t = buyuk(metinBosluklu(e));
         if (t.length > 40) break;
         const r = MONEY_RE.exec(t);
         if (r) { if (gorunurMu(e)) bulunan.add({ el: e, kurus: tlKurus(r[1]), tur: 'money' }); break; }
+        const es = ESIK_RE.exec(t); // "100 TL ve Üzeri % 60" (CarrefourSA): sepet tutarı eşiği aşınca yüzde indirim
+        if (es) { if (gorunurMu(e)) bulunan.add({ el: e, kurus: 0, tur: 'esik', esik: Number(es[1]), yuzde: Number(es[2]) }); break; }
         const sp = SEPET_RE.exec(t); // "50 TL SEPETTE 229.95 TL": sepette ödenen fiyat
         if (sp) { if (gorunurMu(e)) bulunan.add({ el: e, kurus: tlKurus(/,/.test(sp[2]) ? sp[2] : sp[2].replace('.', ',')), tur: 'sepet', esik: Number(sp[1]) }); break; }
       }
@@ -502,12 +532,13 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
     const moneyler = moneyleriBul(document.body);
     const moneyEl = moneyler.map(x => x.el);
     sayac.money = moneyler.length;
-    moneyler.forEach(({ el: rozet, kurus, tur, esik }) => {
+    moneyler.forEach(({ el: rozet, kurus, tur, esik, yuzde }) => {
       const kart = kartBul(rozet, moneyEl);
       if (!kart || kampanyali.has(kart)) return;
       const fiyat = anaFiyat(fiyatlariBul(kart, rozet));
+      if (fiyat && tur === 'esik') kurus = Math.round(fiyat.kurus * (100 - yuzde) / 100);
       if (!fiyat || !(kurus > 0) || kurus >= fiyat.kurus) return;
-      const kamp = tur === 'sepet' ? { tur: 'money', alt: 'sepet', esik, n: 1, fiyat: kurus, metin: `${esik} TL sepette` } : { tur: 'money', n: 1, fiyat: kurus, metin: 'Money' };
+      const kamp = tur === 'sepet' ? { tur: 'money', alt: 'sepet', esik, n: 1, fiyat: kurus, metin: `${esik} TL sepette` } : tur === 'esik' ? { tur: 'money', alt: 'esik', esik, n: 1, fiyat: kurus, metin: `${esik} TL ve üzeri %${yuzde}` } : { tur: 'money', n: 1, fiyat: kurus, metin: 'Money' };
       kampanyali.add(kart);
       const h = hesapla(kamp, fiyat.kurus);
       const adet = adetBul(kart, [rozet, fiyat.el]);
@@ -563,7 +594,7 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
           f.append(y, r);
           k.fiyat.el.after(f);
         }
-        const yt = m('urunBasi')(tlYaz(k.h.urunBasi)), rt = k.kamp.tur === 'money' ? (k.kamp.alt === 'sepet' ? m('sepetteIle') : m('moneyIle')) : m('toplam')(k.kamp.n, tlYaz(k.h.toplam));
+        const yt = m('urunBasi')(tlYaz(k.h.urunBasi)), rt = k.kamp.tur === 'money' ? (k.kamp.alt === 'sepet' ? m('sepetteIle') : k.kamp.alt === 'esik' ? m('esikIle')(k.kamp.esik) : m('moneyIle')) : m('toplam')(k.kamp.n, tlYaz(k.h.toplam));
         if (f.firstChild.textContent !== yt) f.firstChild.textContent = yt;
         if (f.lastChild.textContent !== rt) f.lastChild.textContent = rt;
         f.setAttribute('aria-label', m('kutuEtiket')(k.kamp.n, tlYaz(k.h.toplam), tlYaz(k.h.urunBasi)));
@@ -628,6 +659,7 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
   }
   // Favori (kalp dolu) ürün sıralamada en başa: kalp öğesinin sınıfı/etiketinden okunur
   function favoriMi(oge) {
+    if (SITE.favori) return SITE.favori(oge);
     const e = oge.querySelector('[class*="favourite"],[class*="favorite"],[aria-label*="avori" i]');
     if (!e) return 0;
     const sinif = String(e.className && e.className.baseVal !== undefined ? e.className.baseVal : e.className || '');
@@ -669,7 +701,63 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
   // ---------- Ürün gizleme: ürün, marka, ürün grubu ----------
   // Ürün, bağlantı adresindeki koduyla tanınır (/uzman-kasap-dana-kiyma-400-g-p-17deed0 → 17deed0).
   // Marka ve grup (kategori) sayfada yazmaz: Migros'un kendi liste isteğinin (/rest/search/screens/…) yanıtından okunur.
-  const KART_SECICI = 'fe-product-card';
+  // ---------- Siteler: kart, kimlik ve ürün verisi kuralı ----------
+  const SITE = (function () {
+    const h = location.hostname.replace(/^www\./, '');
+    const ilkLink = (kart, re, onek) => { for (const a of kart.querySelectorAll('a[href]')) { const r = re.exec(a.getAttribute('href') || ''); if (r) return onek + r[1].toLowerCase(); } return null; };
+    const sade2 = (x) => String(x || '').replace(/\s+/g, ' ').trim();
+    if (/(^|\.)carrefoursa\.com$/.test(h)) return {
+      ad: 'carrefoursa', adet: false, rest: false,
+      kartlar: () => document.querySelectorAll('li.product-listing-item'),
+      kimlik: (k) => ilkLink(k, /-p-(\d+)/i, 'csa-'),
+      // Kartın içindeki veri kutusu: ad, marka, kategori
+      veri: (k) => { const d = k.querySelector('.dataLayerItemData'); if (!d) return null; const ds = d.dataset; return { a: sade2(ds.item_name), m: sade2(ds.item_brand), k: sade2(ds.item_category3 || ds.item_category2 || ds.item_category) }; },
+      favori: () => 0
+    };
+    if (/(^|\.)a101\.com\.tr$/.test(h)) return {
+      ad: 'a101', adet: false, rest: false,
+      // Sınıf adları karışık (CSS modül): ürün bağlantısından yukarı, ızgaranın çocuğu olan öğe
+      kartlar: () => {
+        const l = new Set();
+        document.querySelectorAll('a[href*="_p-"]').forEach(a => {
+          let e = a;
+          for (let i = 0; e && e.parentElement && i < 8; i++, e = e.parentElement) { if (/grid|flex/.test(getComputedStyle(e.parentElement).display) && e.parentElement.children.length > 2 && e.querySelector('img')) { l.add(e); return; } }
+        });
+        return [...l].filter(e => ![...l].some(b => b !== e && b.contains(e)));
+      },
+      kimlik: (k) => ilkLink(k, /_p-(\d+)/i, 'a101-'),
+      veri: (k) => { const a = k.querySelector('a[title]'); return a ? { a: sade2(a.getAttribute('title')) } : null; },
+      favori: () => 0
+    };
+    if (/(^|\.)sariyermarket\.com$/.test(h)) return {
+      ad: 'sariyer', adet: false, rest: false,
+      kartlar: () => document.querySelectorAll('.item-box'),
+      kimlik: (k) => { const p = k.querySelector('[data-productid]'); return p ? 'sm-' + p.getAttribute('data-productid') : null; },
+      veri: (k) => { const t = k.querySelector('.product-title'); return t ? { a: sade2(t.textContent) } : null; },
+      favori: () => 0
+    };
+    return {
+      ad: 'migros', adet: true, rest: true,
+      kartlar: () => document.querySelectorAll('fe-product-card'),
+      kimlik: (k) => ilkLink(k, /-p-([0-9a-z]+)(?:[/?#]|$)/i, ''),
+      veri: null, favori: null
+    };
+  })();
+  // Kartlar her taramada işaretlenir; kodun geri kalanı yalnız bu işareti tanır
+  const KART_SECICI = `[data-${ONEK}-kart]`;
+  function kartlariIsaretle() {
+    const simdi = new Set(SITE.kartlar());
+    document.querySelectorAll(KART_SECICI).forEach(k => { if (!simdi.has(k)) k.removeAttribute(`data-${ONEK}-kart`); });
+    simdi.forEach(k => {
+      if (!k.hasAttribute(`data-${ONEK}-kart`)) k.setAttribute(`data-${ONEK}-kart`, '');
+      if (!SITE.veri) return;
+      const ki = SITE.kimlik(k), v = ki && SITE.veri(k);
+      if (!v) return;
+      const b = bilgi[ki] || {};
+      bilgi[ki] = { m: v.m ? [SITE.ad + ':' + katla(v.m), v.m] : (b.m || ['', '']), k: v.k ? [SITE.ad + ':' + katla(v.k), v.k] : (b.k || ['', '']), i: '', a: v.a || b.a || '' };
+      if (!v.m && !b.m) bilgi[ki].yok = 1; // markasız: marka kuralı ada göre
+    });
+  }
   const SAYFA = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window;
   function gizliOku() {
     let g = oku('gizli', {});
@@ -690,14 +778,15 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
       return terim.length >= 2 ? { terim, ad: sade(s.filter(x => !x.startsWith('-')).join(' ')), haric } : null;
     }).filter(Boolean);
   }
-  function linktenKimlik(metin) { const r = /-p-([0-9a-z]+)(?:[/?#\s]|$)/i.exec(String(metin || '')); return r ? r[1].toLowerCase() : null; }
-  function urunKimligi(kart) {
-    for (const a of kart.querySelectorAll('a[href]')) {
-      const r = /-p-([0-9a-z]+)(?:[/?#]|$)/i.exec(a.getAttribute('href') || '');
-      if (r) return r[1].toLowerCase();
-    }
+  function linktenKimlik(metin) {
+    const t = String(metin || '');
+    let r;
+    if (/carrefoursa\.com/i.test(t) && (r = /-p-(\d+)/i.exec(t))) return 'csa-' + r[1];
+    if (/a101\.com\.tr/i.test(t) && (r = /_p-(\d+)/i.exec(t))) return 'a101-' + r[1];
+    if ((r = /-p-([0-9a-z]+)(?:[/?#\s]|$)/i.exec(t))) return (/migros/i.test(t) || SITE.ad === 'migros' ? '' : SITE.ad === 'carrefoursa' ? 'csa-' : '') + r[1].toLowerCase();
     return null;
   }
+  function urunKimligi(kart) { return SITE.kimlik(kart); }
   // Bağlantının kendi metni (bizim eklediğimiz rozet, fiyat, şerit metni hariç)
   function kendiMetni(e) {
     const parca = [];
@@ -754,7 +843,7 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
     }
   }
   let bilgiZaman = 0;
-  function bilgiIsteGecikmeli() { clearTimeout(bilgiZaman); bilgiZaman = setTimeout(() => { bilgiIste(); }, 600); }
+  function bilgiIsteGecikmeli() { if (!SITE.rest) return; clearTimeout(bilgiZaman); bilgiZaman = setTimeout(() => { bilgiIste(); }, 600); }
 
   // Eski sürümün yanlış kaydettiği adlar (ör. "-%25"): ürün verisinden onarılır
   function gizliAd(tur, kimlik, ad) {
@@ -778,10 +867,10 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
     if (adK) for (const k of Object.keys(g.istisna)) if (k.startsWith('t:') && adK.includes(k.slice(2))) return null;
     if (g.urun[kimlik]) return ['urun', kimlik];
     if (adK && g.urunAd[adK]) return ['urunAd', adK, g.urunAd[adK].ad];
-    if (b && g.marka[b.m[0]]) return ['marka', b.m[0], b.m[1]];
+    if (b && b.m[0] && g.marka[b.m[0]]) return ['marka', b.m[0], b.m[1]];
     if (b && b.m[1] && g.markaAd[katla(b.m[1])]) return ['markaAd', katla(b.m[1]), b.m[1]];
-    if (!b && adK) for (const k of Object.keys(g.markaAd)) if (adK.startsWith(k + ' ')) return ['markaAd', k, g.markaAd[k].ad];
-    if (b && g.kategori[b.k[0]]) return ['kategori', b.k[0], b.k[1]];
+    if ((!b || b.yok || !b.m[1]) && adK) for (const k of Object.keys(g.markaAd)) if (adK.startsWith(k + ' ')) return ['markaAd', k, g.markaAd[k].ad];
+    if (b && b.k[0] && g.kategori[b.k[0]]) return ['kategori', b.k[0], b.k[1]];
     if (adK) for (const [k, v] of Object.entries(g.terim)) if (adK.includes(k) && !(v.haric || []).some(h => adK.includes(h))) return ['terim', k, v.ad];
     return null;
   }
@@ -931,7 +1020,7 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
   }
   function veriSatiri(v) {
     let s = `${v.ad} · ${tlYaz(v.fiyat)} TL`;
-    if (v.k) s += v.k.kamp.tur === 'money' ? ` · ${v.k.kamp.alt === 'sepet' ? 'sepette (' + v.k.kamp.metin + ')' : 'Money ile'} ${tlYaz(v.k.h.urunBasi)} TL` : ` · ${v.k.kamp.metin} → ürün başı ${tlYaz(v.k.h.urunBasi)} TL (${v.k.kamp.n} adet: ${tlYaz(v.k.h.toplam)} TL)`;
+    if (v.k) s += v.k.kamp.tur === 'money' ? ` · ${v.k.kamp.alt ? 'sepette (' + v.k.kamp.metin + ')' : 'Money ile'} ${tlYaz(v.k.h.urunBasi)} TL` : ` · ${v.k.kamp.metin} → ürün başı ${tlYaz(v.k.h.urunBasi)} TL (${v.k.kamp.n} adet: ${tlYaz(v.k.h.toplam)} TL)`;
     if (v.birim && v.birim.kurus > 0) s += ` · ${tlYaz(v.birim.kurus)} TL/${v.birim.olcu}`;
     if (v.marka) s += ` · marka: ${v.marka}`;
     if (v.uretici) s += ` · üretici: ${v.uretici}`;
@@ -1011,45 +1100,120 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
     }
   }
 
-  // ---------- Fiyat geçmişi (E1) ----------
-  // Ürün başına gün gün en düşük etkin fiyat (kampanyalıysa ürün başı); 90 gün, en çok 3000 ürün. Yalnız bu tarayıcıda.
-  let gecmis = (function () { const g = oku('gecmis', {}); return g && typeof g === 'object' ? g : {}; })();
-  let gecmisZaman = 0;
+  // ---------- Fiyat geçmişi (E1; 2612-09a: 60 gün, değişim noktaları) ----------
+  // Ürün başına {n: [[gün, kuruş], …] (yalnız fiyat değişince), s: son görülen gün}. Etkin fiyat (kampanyalıysa ürün başı).
+  // 60 gün, en çok 5000 ürün; pencereden önceki son nokta taban olarak kalır (pencere başında geçerli fiyat). Yalnız bu tarayıcıda.
+  const GECMIS_GUN = 60, GECMIS_URUN = 5000;
   const bugun = () => Math.floor((Date.now() + 3 * 3600e3) / 864e5); // İstanbul günü
+  function gecmisDuzenle(x) {
+    if (!x || typeof x !== 'object' || !Array.isArray(x.n)) return null;
+    const n = x.n.filter(p => Array.isArray(p) && Number.isInteger(p[0]) && p[1] > 0).map(p => [p[0], p[1]]).sort((a, b) => a[0] - b[0]);
+    if (!n.length) return null;
+    const s = n[n.length - 1][0];
+    return { n, s: Number.isInteger(x.s) && x.s > s ? x.s : s };
+  }
+  function noktalariSadele(l) { const n = []; l.forEach(p => { if (!n.length || n[n.length - 1][1] !== p[1]) n.push([p[0], p[1]]); }); return n; }
+  function gunluktenCevir(l) { // 2611 biçimi (gün gün en düşük) → değişim noktaları
+    const g = (Array.isArray(l) ? l : []).filter(p => Array.isArray(p) && Number.isInteger(p[0]) && p[1] > 0).sort((a, b) => a[0] - b[0]);
+    return g.length ? { n: noktalariSadele(g), s: g[g.length - 1][0] } : null;
+  }
+  let gecmis = (function () {
+    const sonuc = {}, g = oku('fiyatGecmisi', null);
+    if (g && typeof g === 'object') Object.keys(g).forEach(k => { const x = gecmisDuzenle(g[k]); if (x) sonuc[k] = x; });
+    else {
+      const eski = oku('gecmis', null); // 2611-29a'ya kadarki kayıt: taşınır, eski anahtar boşaltılır
+      if (eski && typeof eski === 'object') {
+        Object.keys(eski).forEach(k => { const x = gunluktenCevir(eski[k]); if (x) sonuc[k] = x; });
+        yaz('fiyatGecmisi', sonuc); yaz('gecmis', {});
+      }
+    }
+    Object.keys(sonuc).forEach(k => { if (!gecmisBuda(sonuc[k], bugun())) delete sonuc[k]; });
+    return sonuc;
+  })();
+  let gecmisZaman = 0, gecmisSilBilinen = oku('fiyatGecmisiSil', 0);
+  const acikGecmis = new Set(); // bu oturum: geçmiş paneli açık ürünler
   function gecmisEkle(kimlik, kurus) {
     if (!kimlik || !(kurus > 0)) return;
     const g = bugun();
-    let l = gecmis[kimlik]; if (!Array.isArray(l)) l = gecmis[kimlik] = [];
-    const son = l[l.length - 1];
-    let degisti = false;
-    if (son && son[0] === g) { if (kurus < son[1]) { son[1] = kurus; degisti = true; } }
-    else { l.push([g, kurus]); while (l.length && l[0][0] < g - 31) l.shift(); degisti = true; }
+    let x = gecmis[kimlik], degisti = false;
+    if (!x) { x = gecmis[kimlik] = { n: [[g, kurus]], s: g }; degisti = true; }
+    else {
+      const son = x.n[x.n.length - 1];
+      if (son[1] !== kurus) {
+        const once = x.n[x.n.length - 2];
+        if (son[0] === g && once && once[1] === kurus) x.n.pop(); // gün içinde eski fiyata döndü
+        else if (son[0] === g) son[1] = kurus;                    // aynı gün: günün son fiyatı
+        else x.n.push([g, kurus]);
+        degisti = true;
+      }
+      if (x.s !== g) { x.s = g; degisti = true; }
+    }
     if (degisti && !gecmisZaman) gecmisZaman = setTimeout(gecmisSakla, 30000);
+  }
+  function gecmisBuda(x, g) { // false: 60 gündür görülmedi
+    const sinir = g - (GECMIS_GUN - 1);
+    let i = 0; while (i < x.n.length - 1 && x.n[i + 1][0] <= sinir) i++;
+    if (i) x.n = x.n.slice(i);
+    return x.s >= sinir;
   }
   function gecmisSakla() {
     if (!gecmisZaman) return;
     clearTimeout(gecmisZaman); gecmisZaman = 0;
-    {
-      // Başka sekme de yazmış olabilir: kayıtlıyla gün gün birleştir (gün başına en düşük)
-      const kayit = oku('gecmis', {});
-      if (kayit && typeof kayit === 'object') Object.keys(kayit).forEach(k => {
-        const l = Array.isArray(gecmis[k]) ? gecmis[k] : [], gun = new Map(l.map(x => [x[0], x[1]]));
-        (Array.isArray(kayit[k]) ? kayit[k] : []).forEach(x => { if (!gun.has(x[0]) || x[1] < gun.get(x[0])) gun.set(x[0], x[1]); });
-        gecmis[k] = [...gun].sort((x, y) => x[0] - y[0]).filter(x => x[0] >= bugun() - 31);
-      });
-      Object.keys(gecmis).forEach(k => { const l = (gecmis[k] || []).filter(x => x[0] >= bugun() - 31); if (l.length) gecmis[k] = l; else delete gecmis[k]; });
-      const b = Object.keys(gecmis);
-      if (b.length > 3000) b.sort((x, y) => gecmis[x][gecmis[x].length - 1][0] - gecmis[y][gecmis[y].length - 1][0]).slice(0, b.length - 3000).forEach(k => delete gecmis[k]);
-      yaz('gecmis', gecmis);
-    }
+    const g = bugun(), silZaman = oku('fiyatGecmisiSil', 0);
+    if (silZaman > gecmisSilBilinen) { gecmisSilBilinen = silZaman; gecmis = {}; } // başka sekmede silindi
+    // Başka sekme de yazmış olabilir: ürün ürün gün gün birleştir (aynı günde bu sekmenin fiyatı)
+    const kayit = oku('fiyatGecmisi', {});
+    if (kayit && typeof kayit === 'object') Object.keys(kayit).forEach(k => {
+      const o = gecmisDuzenle(kayit[k]); if (!o) return;
+      const b = gecmis[k]; if (!b) { gecmis[k] = o; return; }
+      const gun = new Map(o.n.map(p => [p[0], p[1]])); b.n.forEach(p => gun.set(p[0], p[1]));
+      gecmis[k] = { n: noktalariSadele([...gun].sort((p, q) => p[0] - q[0])), s: Math.max(o.s, b.s) };
+    });
+    Object.keys(gecmis).forEach(k => { if (!gecmisBuda(gecmis[k], g)) delete gecmis[k]; });
+    const b = Object.keys(gecmis);
+    if (b.length > GECMIS_URUN) b.sort((x, y) => gecmis[x].s - gecmis[y].s).slice(0, b.length - GECMIS_URUN).forEach(k => delete gecmis[k]);
+    yaz('fiyatGecmisi', gecmis);
+  }
+  function gecmisSil() {
+    clearTimeout(gecmisZaman); gecmisZaman = 0;
+    gecmis = {}; acikGecmis.clear();
+    gecmisSilBilinen = Date.now(); yaz('fiyatGecmisiSil', gecmisSilBilinen); yaz('fiyatGecmisi', {});
   }
   addEventListener('pagehide', gecmisSakla);
   document.addEventListener('visibilitychange', () => { if (document.hidden) gecmisSakla(); });
-  function gecmisMetni(kimlik, kurus) {
-    const l = gecmis[kimlik], g = bugun();
-    if (!Array.isArray(l) || !l.some(x => x[0] < g && x[0] >= g - 30)) return null;
-    const enDusuk = Math.min(...l.filter(x => x[0] >= g - 30).map(x => x[1]));
-    return kurus <= enDusuk ? [true, m('gecmisSimdi')] : [false, m('gecmisEnDusuk')(tlYaz(enDusuk))];
+  // Pencere: sınırdan önceki son nokta taban (pencere başında geçerli fiyat), sonra pencere içindekiler
+  function pencere(n, sinir) { let i = 0; while (i < n.length - 1 && n[i + 1][0] <= sinir) i++; return n.slice(i); }
+  function gecmisBilgi(kimlik, kurus) {
+    const x = gecmis[kimlik], g = bugun();
+    if (!x || !(kurus > 0) || x.n[0][0] >= g) return null; // bugünden önceki kayıt yoksa gösterilecek bir şey yok
+    const n60 = pencere(x.n, g - (GECMIS_GUN - 1)), n30 = pencere(x.n, g - 30), son = x.n[x.n.length - 1];
+    const bilgi = { n60, enDusuk60: Math.min(...n60.map(p => p[1])), enDusuk30: Math.min(...n30.map(p => p[1])), degisim: null };
+    if (x.n.length >= 2 && son[0] > g - GECMIS_GUN) { const once = x.n[x.n.length - 2][1]; bilgi.degisim = { fark: son[1] - once, oran: (son[1] - once) / once * 100, gun: son[0] }; }
+    return bilgi;
+  }
+  const AY_TR = ['Oca', 'Şub', 'Mar', 'Nis', 'May', 'Haz', 'Tem', 'Ağu', 'Eyl', 'Eki', 'Kas', 'Ara'];
+  const AY_EK = ["'dan", "'tan", "'dan", "'tan", "'tan", "'dan", "'den", "'dan", "'den", "'den", "'tan", "'dan"]; // ayrılma eki: «6 Kas'tan beri»
+  const AY_EN = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  function gunYaz(gun, ekli) {
+    const d = new Date(gun * 864e5), a = d.getUTCMonth();
+    return ayar.dil === 'en' ? `${d.getUTCDate()} ${AY_EN[a]}` : `${d.getUTCDate()} ${AY_TR[a]}${ekli ? AY_EK[a] : ''}`;
+  }
+  function oranYaz(oran) {
+    const mutlak = Math.abs(oran), sayi = (mutlak < 1 ? Math.round(mutlak * 10) / 10 : Math.round(mutlak)).toLocaleString(ayar.dil === 'en' ? 'en-GB' : 'tr-TR');
+    const isaret = oran < 0 ? '−' : '+';
+    return ayar.dil === 'en' ? `${isaret}${sayi}%` : `${isaret}%${sayi}`;
+  }
+  function grafikCiz(n60, g) { // 60 günün basamaklı çizgisi, 120×28
+    const ns = 'http://www.w3.org/2000/svg', sinir = g - (GECMIS_GUN - 1), G = 120, Y = 28, P = 3;
+    const fiyatlar = n60.map(p => p[1]), lo = Math.min(...fiyatlar), hi = Math.max(...fiyatlar);
+    const x = (gun) => Math.round(Math.max(0, Math.min(1, (gun - sinir) / (GECMIS_GUN - 1))) * G * 10) / 10;
+    const y = (k) => hi === lo ? Y / 2 : Math.round((P + (hi - k) / (hi - lo) * (Y - 2 * P)) * 10) / 10;
+    let d = `M${x(n60[0][0])},${y(n60[0][1])}`;
+    for (let i = 1; i < n60.length; i++) d += ` H${x(n60[i][0])} V${y(n60[i][1])}`;
+    d += ` H${G}`;
+    const svg = document.createElementNS(ns, 'svg'); svg.setAttribute('viewBox', `0 0 ${G} ${Y}`); svg.setAttribute('class', `${ONEK}-grafik`); svg.setAttribute('aria-hidden', 'true');
+    const yol = document.createElementNS(ns, 'path'); yol.setAttribute('d', d); svg.appendChild(yol);
+    return svg;
   }
   document.addEventListener('pointerdown', (e) => { if (acikMenu && !(UI && e.composedPath().includes(UI.host))) menuKapat(); }, true); // kapalı gölge kök: yol host'ta durur
   document.addEventListener('keydown', (e) => { if (acikMenu && e.key === 'Escape') menuKapat(); }, true);
@@ -1057,6 +1221,35 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
 
   let gizliAcik = false, ozetKapali = '';
   const secili = new Set(), gosterilen = new Set(); // bu oturum: seçilen ürünler, geçici gösterilen gizliler
+  // Kart B · Karşı E · Ayrıntı A (tasarım onayı 2026-12-09): grafik + son değişim + 60 günün en düşüğü; tıklayınca panel
+  function gecmisCiz(blok, kimlik, etkin, gb, ad) {
+    const g = bugun(), sp = (sinif, metin) => { const e = document.createElement('span'); e.className = sinif; e.textContent = metin; return e; };
+    const ac = document.createElement('button'); ac.type = 'button'; ac.className = `${ONEK}-gecmis`;
+    ac.setAttribute('aria-expanded', acikGecmis.has(kimlik) ? 'true' : 'false'); ac.title = m('gecmisAc'); ac.setAttribute('aria-label', m('gecmisAcEtiket')(ad));
+    ac.appendChild(grafikCiz(gb.n60, g));
+    if (gb.degisim) {
+      const d = gb.degisim, ok = d.fark < 0 ? '↓' : '↑';
+      const e = sp(`${ONEK}-bilgi`, ''); e.append(sp(d.fark < 0 ? `${ONEK}-dus` : `${ONEK}-art`, ok), ' ' + m('gecmisDegisim')(tlYaz(Math.abs(d.fark)), oranYaz(d.oran), d.gun));
+      ac.appendChild(e);
+    }
+    const e2 = sp(`${ONEK}-bilgi`, '');
+    if (etkin <= gb.enDusuk60) e2.append(sp(`${ONEK}-dus`, '↓'), ' ' + m('gecmis60Simdi'));
+    else e2.append(sp(`${ONEK}-art`, '↑'), ' ' + m('gecmis60')(tlYaz(gb.enDusuk60)));
+    ac.appendChild(e2);
+    ac.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); if (acikGecmis.has(kimlik)) acikGecmis.delete(kimlik); else acikGecmis.add(kimlik); blok.dataset.imza = ''; taramaIste(); });
+    blok.appendChild(ac);
+    // Eski satır (Çıkar yok): 30 günün en düşüğü
+    blok.appendChild(sp(`${ONEK}-bilgi` + (etkin <= gb.enDusuk30 ? ` ${ONEK}-iyi` : ''), etkin <= gb.enDusuk30 ? m('gecmisSimdi') : m('gecmisEnDusuk')(tlYaz(gb.enDusuk30))));
+    if (acikGecmis.has(kimlik)) {
+      const pn = document.createElement('div'); pn.className = `${ONEK}-gpanel`;
+      pn.addEventListener('click', (ev) => { ev.preventDefault(); ev.stopPropagation(); });
+      pn.appendChild(sp(`${ONEK}-gbaslik`, m('gecmisBaslik')(ad)));
+      const tb = document.createElement('table'), bas = tb.insertRow();
+      [m('tTarih'), m('tEtkin')].forEach(t => { const th = document.createElement('th'); th.textContent = t; bas.appendChild(th); });
+      [...gb.n60].reverse().forEach(p => { const r = tb.insertRow(); r.insertCell().textContent = gunYaz(p[0]); r.insertCell().textContent = tlYaz(p[1]); });
+      pn.appendChild(tb); blok.appendChild(pn);
+    }
+  }
   function gorselKabi(kart) {
     let img = null, alan = 0;
     kart.querySelectorAll('img').forEach(i => { if (i.closest(BIZIM)) return; const r = i.getBoundingClientRect(); if (r.width < 60 || r.height < 60) return; if (r.width * r.height > alan) { alan = r.width * r.height; img = i; } });
@@ -1216,7 +1409,7 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
     veri.forEach(({ kart, kimlik, etkin }) => {
       if (ayar.gecmis && etkin > 0) gecmisEkle(kimlik, etkin);
       // Üretici satırı: ürün adının altında
-      if (ayar.uretici) ureticiIste(kimlik);
+      if (ayar.uretici && SITE.rest) ureticiIste(kimlik);
       const ur = ayar.uretici && ureticiler[kimlik];
       if (ur) {
         const adEl = [...kart.querySelectorAll('a[href]')].find(x => sade(x.textContent) && !x.querySelector('img') && !x.closest(BIZIM));
@@ -1229,12 +1422,12 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
         }
       }
       // Düğme ve bilgi bloğu: fiyatın altında
-      const gm = ayar.gecmis && etkin > 0 ? gecmisMetni(kimlik, etkin) : null;
-      if (gm) sayac.gecmis++;
+      const gb = ayar.gecmis && etkin > 0 ? gecmisBilgi(kimlik, etkin) : null;
+      if (gb) sayac.gecmis++;
       const ucuz = enUcuz.has(kart);
       if (ucuz) sayac.enUcuz++;
-      const imza = [kimlik, urunAdi(kart), !!claudeIkon, ayar.dil, ayar.gizle, ayar.sor, ayar.baska, ucuz, gm ? gm.join('|') : ''].join('·');
-      if (!ayar.gizle && !ayar.sor && !ayar.baska && !ucuz && !gm) return;
+      const imza = [kimlik, urunAdi(kart), !!claudeIkon, ayar.dil, ayar.gizle, ayar.sor, ayar.baska, ucuz, gb ? JSON.stringify(gb.n60) + etkin + bugun() : '', acikGecmis.has(kimlik)].join('·');
+      if (!ayar.gizle && !ayar.sor && !ayar.baska && !ucuz && !gb) return;
       // Blok kartın en altında: Migros ızgarası satırdaki kartları aynı boya uzatır; kart dikey esnek kutu, blok margin-top:auto
       let blok = kart.querySelector(`:scope > .${ONEK}-blok`);
       if (!blok) { blok = document.createElement('div'); blok.className = `${ONEK}-blok`; blok.setAttribute('data-aalabs', KOD); }
@@ -1256,7 +1449,7 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
         if (ayar.baska) dug('dukkan', m('baskaDug'), m('baskaEtiket')(ad), (d) => baskaMenu(d, kart), 'baska').setAttribute('aria-haspopup', 'menu');
         // Bilgi satırları üstte, düğmeler en altta: satırdaki kartlarda düğmeler aynı hizada
         if (ucuz) { const e = document.createElement('span'); e.className = `${ONEK}-enucuz`; e.textContent = m('enUcuz'); blok.appendChild(e); }
-        if (gm) { const e = document.createElement('span'); e.className = `${ONEK}-bilgi` + (gm[0] ? ` ${ONEK}-iyi` : ''); e.textContent = gm[1]; blok.appendChild(e); }
+        if (gb) gecmisCiz(blok, kimlik, etkin, gb, ad);
         if (satir.childNodes.length) blok.appendChild(satir);
       }
       onayli.add(blok);
@@ -1351,6 +1544,7 @@ ${ayar.ai ? '#m1-chatbot-iframe,iframe[src*="/maya-chat"],sm-chatbot-iframe{disp
     try {
       sayfaStiliEkle();
       if (UI && !UI.host.isConnected) document.body.appendChild(UI.host); // site kökü sildiyse geri tak
+      kartlariIsaretle();
       const kararlar = okumaEvresi();
       yazmaEvresi(kararlar);
       siralaUygula(kararlar);
@@ -1504,6 +1698,7 @@ dialog::backdrop{background:${T.perde}}
 .dug{font:inherit;font-weight:600;height:24px;padding:0 8px;border:1px solid ${c.kenar};border-radius:4px;background:${c.yuzey};color:${c.metin};cursor:pointer;
   display:inline-flex;align-items:center;gap:4px;text-decoration:none}
 .dug:hover{background:${c.anaHover}}
+.dug.tehlike{border-color:${c.hata};color:${c.hata}}
 .dug.ana{background:${c.ana};border-color:${c.ana};color:${c.anaUzeri}}
 .dug svg,.arama svg{width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .govde{display:grid;grid-template-columns:180px 1fr;min-height:0;flex:1}
@@ -1542,7 +1737,7 @@ input[type=radio],input[type=checkbox]{accent-color:${c.ana};margin:0}
 
   let bolum = 'gosterim', aramaMetni = '', kisayolDinle = false, sonOdak = null, panelCiziliyor = false;
   const BOLUMLER = [
-    { id: 'gosterim', grup: KOD, ad: 'bGosterim', ara: ['neGosterilsin', 'o_kutu', 'o_birim', 'o_yuzde', 'o_sirala', 'o_sepet', 'o_eksik', 'o_gizle', 'o_uretici', 'o_sor', 'o_baska', 'o_gecmis', 'o_enucuz', 'o_ozet'] },
+    { id: 'gosterim', grup: KOD, ad: 'bGosterim', ara: ['neGosterilsin', 'o_kutu', 'o_birim', 'o_yuzde', 'o_sirala', 'o_sepet', 'o_eksik', 'o_gizle', 'o_uretici', 'o_sor', 'o_baska', 'o_gecmis', 'o_enucuz', 'o_ozet', 'gecmisSilDug'] },
     { id: 'gizli', grup: KOD, ad: 'bGizli', ara: ['gizliYok', 'geriGetir', 'hepsiniGetir', 'tMarkalar', 'tGruplar', 'tUrunler', 'tTerimler', 'tIstisnalar', 'gDisa', 'gIce', 'terimOner'] },
     { id: 'genel', grup: 'ortak', ad: 'bGenel', ara: ['tema', 'dil', 'olcek', 'dugme'] },
     { id: 'kisayol', grup: 'ortak', ad: 'bKisayol', ara: ['kisayolAyarlar'] },
@@ -1710,6 +1905,11 @@ input[type=radio],input[type=checkbox]{accent-color:${c.ana};margin:0}
       ic.append(alan(m('neGosterilsin'), el('div', { class: 'dikey' },
         GOSTERIM.map(k => onay('g-' + k, m('o_' + k), ayar[k], v => degistir(() => { ayar[k] = v; if (k === 'sirala' && !v) siraliMi = false; }, true)))),
       el('small', null, m('gosterimNot'))));
+      const silDug = el('button', { class: 'dug tehlike', type: 'button', id: `${ONEK}-gecmis-sil`, disabled: !Object.keys(gecmis).length, on: { click: () => {
+        if (silDug.dataset.onay !== '1') { silDug.dataset.onay = '1'; silDug.textContent = m('gecmisSilOnay')(Object.keys(gecmis).length); setTimeout(() => { if (silDug.isConnected) { silDug.dataset.onay = ''; silDug.textContent = m('gecmisSilDug'); } }, 4000); return; }
+        gecmisSil(); tara(); panelYenile(); tost(m('gecmisSilindi'));
+      } } }, m('gecmisSilDug'));
+      ic.append(alan(m('o_gecmis'), el('div', { class: 'dikey' }, el('small', { id: `${ONEK}-gecmis-ozet` }, m('gecmisOzet')(Object.keys(gecmis).length.toLocaleString('tr-TR'))), el('div', null, silDug))));
       ic.append(el('div', null, el('button', { class: 'dug', type: 'button', id: `${ONEK}-sifirla`, on: { click: () => degistir(() => { GOSTERIM.forEach(k => { ayar[k] = VARSAYILAN[k]; }); }, true) } }, m('sifirla'))));
     } else if (bolum === 'gizli') {
       const g = gizliOku();
@@ -1832,6 +2032,7 @@ input[type=radio],input[type=checkbox]{accent-color:${c.ana};margin:0}
       `· ${m('tGizli')}: ${sayac.gizliSayfa} / ${sayac.gizliToplam}`,
       `${bilgiHata ? '✗' : (sayac.kartSayisi && sayac.bilgiKart === 0 ? '…' : '✓')} ${m('tBilgi')}: ${sayac.bilgiKart}/${sayac.kartSayisi} · istek ${bilgiIstek}${bilgiHata ? ' · ' + bilgiHata : ''}`,
       `· ${m('tAi')}: ${ayar.ai ? m('tKapali') : m('tAcik')} (${document.querySelectorAll('#m1-chatbot-iframe,iframe[src*="maya-chat"]').length})`,
+      `· Site: ${SITE.ad} · ürün kartı ${document.querySelectorAll(KART_SECICI).length}`,
       `· ${m('tMoney')}: ${sayac.moneyKart}/${sayac.money}`,
       `${ureticiHata ? '✗' : '·'} ${m('tUretici')}: ${sayac.uretici} · istek ${ureticiIstek}${ureticiHata ? ' · ' + ureticiHata : ''}`,
       `· ${m('tGecmis')}: ${sayac.gecmis} · ${Object.keys(gecmis).length} ${m('tKayitli')}`,
