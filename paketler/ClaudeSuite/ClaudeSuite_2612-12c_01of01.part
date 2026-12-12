@@ -3,7 +3,7 @@
 // @name:tr      Claude Suite
 // @name:en      Claude Suite
 // @namespace    aalabs.claude-suite
-// @version      26.12.5.5
+// @version      26.12.12.3
 // @description  claude.ai için AALabs araç takımı: kullanım göstergesi, proje etiketleri ve filtresi, başlık kodu, mesaj saatleri, şablonlar, komut paleti. Türkçe ve İngilizce; her özellik Ayarlar'dan ayrı açılıp kapanır.
 // @author       AALabs
 // @match        https://claude.ai/*
@@ -47,7 +47,7 @@
 
   const UYGULAMA_ADI = 'Claude Suite';
   const UYGULAMA_ID = 'AALabs.ClaudeSuite';
-  const SURUM = '2612-05e';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
+  const SURUM = '2612-12c';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
   const TEMA_SURUM = '1.8.0';
   const IKON_KODU = 'CLS';
   /* 2611-29b: elle seçilen ikon (F: balon + parıltı). @icon ve sağ alttaki Ayarlar düğmesi aynı çizimi kullanır.
@@ -4011,6 +4011,9 @@
       return el;
     },
     onListPage() { return /^\/(recents|chats|tasks)/.test(location.pathname); },
+    /* 2612-12a: yeni Sohbetler sayfasında (Your library) başlık bağlantının içinde, [data-row-name] öğesinde;
+       aynı bağlantıda 'Updated …' ve claude.ai'nin proje adı da var. */
+    adKabi(a) { return a && a.querySelector ? a.querySelector('[data-row-name]') : null; },
     onProjectPage() { return /^\/project\//.test(location.pathname); },
     hasList() { return CHATDOM.onListPage() || CHATDOM.onProjectPage(); }
   };
@@ -4076,7 +4079,8 @@
       const first = CHATDOM.listeLinkleri()[0];
       if (!first) return null;
       const row = CHATDOM.rowOf(first);
-      return row ? row.parentElement : null;
+      const p = row ? row.parentElement : null;
+      return p && p.tagName === 'TBODY' ? p.closest('table') : p;   // 2612-12a: şerit tablonun içine değil önüne
     }
 
     function ensure() {
@@ -4174,6 +4178,8 @@
       .${CHIP}.solda{width:112px!important;text-align:center!important;position:relative!important;z-index:2!important;cursor:pointer!important}
       .${CHIP}.solda:hover{filter:brightness(1.08)}
       .${CHIP}.solda:focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
+      /* 2612-12a: rozet soldayken claude.ai'nin alt satırdaki proje adı (ikon + ad) gizlenir; iki kez yazmasın. */
+      a:has([data-row-name] > .${CHIP}.solda) [data-row-name] + span > span:has(> span.truncate[dir="auto"]){display:none!important}
       /* 2612-03a: yeni kenar çubuğunda başlık yazısı blok öğe; rozet alt satıra düşüp alttaki satırın üstüne biniyordu.
          Rozet taşıyan bağlantı yatay dizilir, başlık üç noktayla kısalır. */
       [data-row] > a:has(> .${CHIP}){display:flex!important;align-items:center!important;min-width:0!important}
@@ -4242,6 +4248,8 @@
       /* Sohbetler sayfası (2611-14a, maket CLS son: Etiket B · E3): rozet satırın solunda, durum çipi ve
          addan önce; sabit genişlik, hizalı sütun. Tıklayınca projenin sayfası açılır. */
       function solHedef(a) {
+        const rn = CHATDOM.adKabi(a);   // 2612-12a: yeni tablo; rozet başlık kutusunun başına
+        if (rn) { const h = [...rn.children].find(c => !c.classList.contains(CHIP) && !c.classList.contains('cls-liste-arac')); if (h) return h; }
         const kap = a.textContent.trim() ? a : a.parentElement;
         if (!kap) return null;
         const yap = [...kap.querySelectorAll('span,div,p')].filter(e => !e.children.length && (e.textContent || '').trim() &&
@@ -4396,7 +4404,7 @@
           // Kenar çubuğunda durum kelimesi çipe taşınmış olabilir (data-cls-durum): aramada yine bulunur.
           if (n.hasAttribute && n.hasAttribute('data-cls-durum')) out += n.getAttribute('data-cls-durum') + ' ';
           for (const c of n.childNodes) walk(c);
-        })(a);
+        })(CHATDOM.adKabi(a) || a);   // 2612-12a: yalnız başlık; 'Updated …' ve proje adı aramaya girmez
         return out;
       }
 
@@ -7595,6 +7603,13 @@
       const dugmeler = {};
       // claude.ai menüsündeki adlar: xhigh "Extra high" görünür; şeritte kısa adı "extra".
       const AD = { xhigh: 'extra' };
+      // 2612-12c: yer daralınca (yan panel genişleyince) kısa adlar; şerit yine model düğmesinin yanında kalır.
+      const KISA = { low: 'L', medium: 'M', high: 'H', xhigh: 'X', max: 'Max' };
+      const adlar = kisa => {
+        if ((serit.dataset.kisa === '1') === kisa) return;
+        serit.dataset.kisa = kisa ? '1' : '';
+        for (const s of EFOR.SEVIYELER) dugmeler[s].textContent = kisa ? (KISA[s] || s) : (AD[s] || s);
+      };
       for (const s of EFOR.SEVIYELER) {
         const b = document.createElement('button');
         b.type = 'button';
@@ -7667,22 +7682,25 @@
         serit.classList.add('acik');
         // Yer: model düğmesinin solunda, aynı satırda. Solda başka düğmeye çarparsa kutunun üstüne çıkar.
         const b = btn.getBoundingClientRect();
-        const w = serit.offsetWidth || 260;
-        const sol = b.left - 8 - w;
+        adlar(false);
+        let w = serit.offsetWidth || 260;
+        let sol = b.left - 8 - w;
         let engel = r.left + 8;
         for (const x of kutu.querySelectorAll('button,[role="button"]')) {
           if (x === btn || btn.contains(x) || !x.getClientRects().length) continue;
           const q = x.getBoundingClientRect();
           if (q.right <= b.left && q.bottom > b.top && q.top < b.bottom) engel = Math.max(engel, q.right + 8);
         }
+        if (b.width && sol < engel) { adlar(true); w = serit.offsetWidth || 130; sol = b.left - 8 - w; }
         if (b.width && sol >= engel) {
           serit.style.left = Math.round(sol) + 'px';
           serit.style.top = Math.round(b.top + (b.height - 24) / 2) + 'px';
           serit.dataset.yer = 'yan';
         } else {
-          serit.style.left = Math.round(r.left + 8) + 'px';
-          serit.style.top = Math.round(r.top - 30) + 'px';
-          serit.dataset.yer = 'ust';
+          // 2612-12c: kısa adlarla da sığmazsa kutunun üst kenarına oturur; kutudan ayrılıp içeriğin üstüne çıkmaz.
+          serit.style.left = Math.round(Math.max(r.left + 8, Math.min(b.left - w - 8, r.right - w - 8))) + 'px';
+          serit.style.top = Math.round(r.top - 12) + 'px';
+          serit.dataset.yer = 'kenar';
         }
       }
 
@@ -8406,6 +8424,8 @@
       const kapOf = a => (a.textContent.trim() ? a : (a.parentElement || a));
       /* 2611-19f: proje sayfasındaki sohbet listesi de liste sayılır (bağlantı yazıyı kendisi taşır). */
       const projeSatiri = a => CHATDOM.onProjectPage() && !a.closest('nav, aside, [role="navigation"]');
+      /* 2612-12a: yeni Sohbetler sayfası tablo; bağlantı yazıyı kendisi taşır (artık boş örtü değil). */
+      const listeSatiri = a => CHATDOM.onListPage() && !!a.closest('table') && !a.closest('nav, aside, [role="navigation"]');
       function projeListeKabi() {
         if (!CHATDOM.onProjectPage()) return null;
         const l = CHATDOM.listeLinkleri();
@@ -8490,7 +8510,7 @@
         for (const a of CHATDOM.links()) {
           if (a.closest('#claude-usage-hud, .cls-kenar-suz')) continue;
           const id = CHATDOM.idOf(a);
-          const kap = kapOf(a), listede = kap !== a || projeSatiri(a);
+          const kap = kapOf(a), listede = kap !== a || projeSatiri(a) || listeSatiri(a);
           /* 2611-18a: kenar çubuğunda durum ve biçim kaldırıldı (kullanıcı kararı); yalnız Sohbetler sayfası işlenir.
              Önceki sürümden kalan çip, rozet ve sönüklük temizlenir. */
           if (!listede) {
@@ -8500,7 +8520,7 @@
             satirGizle(a, false);
             continue;
           }
-          const e = yaziOgesi(kap, adlar[id]);
+          const e = yaziOgesi(CHATDOM.adKabi(kap) || kap, adlar[id]);
           if (!e) continue;
           const kenarda = !listede && !!(a.closest('nav, aside') || KENAR.solda(a));
           const isaret = listede ? e : a, satir = listede ? (CHATDOM.rowOf(a) || a) : a;
@@ -8553,7 +8573,7 @@
       }
       // Liste sayfasının tablosu: boş örtü bağlantılarının (data-primary) bulunduğu tablo.
       function listeTablosu() {
-        const a = document.querySelector('main a[data-primary][href*="/chat/"], table a[data-primary][href*="/chat/"], table a[data-row-link][href*="/chat/"]');   // 2611-28a: proje sayfası data-row-link
+        const a = document.querySelector('main a[data-primary][href*="/chat/"], table a[data-primary][href*="/chat/"], table a[data-row-link][href*="/chat/"], table tr[data-history-row] a[href*="/chat/"]');   // 2612-12a: yeni tablo   // 2611-28a: proje sayfası data-row-link
         return a ? a.closest('table') : null;
       }
       function listeSeridi() {
@@ -8561,10 +8581,14 @@
         const t = CHATDOM.hasList() ? (listeTablosu() || projeListeKabi()) : null;
         if (!t) { if (s) s.remove(); return; }
         const imza = suzgec() + '|' + xxGizli() + '|' + DIL.aktif();
-        if (s && s.dataset.imza === imza) { if (s.nextElementSibling !== t) t.insertAdjacentElement('beforebegin', s); return; }
+        /* 2612-12c: başlıkta arama kutusu da tablonun hemen önüne oturuyor; ikisi sırayla birbirinin önüne
+           geçip şerit bir aşağı bir yukarı oynuyordu. Sıra sabit: süzgeç şeridi üstte, arama kutusu altta. */
+        const ara = document.getElementById('csuite-toolbar');
+        const hedef = ara && ara.nextElementSibling === t ? ara : t;
+        if (s && s.dataset.imza === imza) { if (s.nextElementSibling !== hedef) hedef.insertAdjacentElement('beforebegin', s); return; }
         if (s) s.remove();
         s = seritKur(true);
-        t.insertAdjacentElement('beforebegin', s);
+        hedef.insertAdjacentElement('beforebegin', s);
       }
       function seritKur(liste) {
         const s = document.createElement('div');
@@ -8636,7 +8660,7 @@
         } catch (e) { bildir(_f('Silinemedi ({0}).', String(e && e.message || e)), 'hata'); }
       }
       function aracKur(e, id, d, a) {
-        const yer = (e.closest('.truncate') || e).parentElement;
+        const yer = e.closest('[data-row-name]') || (e.closest('.truncate') || e).parentElement;   // 2612-12a
         if (!yer) return;
         let g = yer.querySelector(':scope > .cls-liste-arac');
         const imza = id + '|' + d + '|' + DIL.aktif() + '|2';
@@ -8676,7 +8700,7 @@
         if (!a) return null;
         let isaret = a.hasAttribute(EKS) ? a : null;
         if (!isaret && !a.textContent.trim() && a.parentElement) isaret = a.parentElement.querySelector('[' + EKS + ']');
-        if (!isaret && projeSatiri(a)) isaret = a.querySelector('[' + EKS + ']');
+        if (!isaret && (projeSatiri(a) || listeSatiri(a))) isaret = a.querySelector('[' + EKS + ']');
         if (!isaret) return null;
         const gen = parseFloat(getComputedStyle(isaret, '::after').width) || 0;
         if (!gen) return null;
@@ -8700,7 +8724,7 @@
       }, true);
       // Rozetin üstünde el imleci (liste sayfasında örtü bağlantısı yüzünden CSS yetmez).
       ctx.on(document, 'mousemove', e => {
-        const a = e.target && e.target.closest && e.target.closest('a[data-primary][href*="/chat/"]');
+        const a = e.target && e.target.closest && e.target.closest('a[data-primary][href*="/chat/"], tr[data-history-row] a[href*="/chat/"]');
         if (!a) return;
         a.style.cursor = rozetAlani(e) ? 'pointer' : '';
       }, true);
@@ -8747,6 +8771,9 @@
   const DEGISIKLIK = (function () {
     const VERI = [
     // @@CHG-BASLA
+    {"s": "2612-12c", "t": "2026-12-12", "m": [{"k": "duzeldi", "tr": "Efor şeridi yan panel genişleyince sohbet kutusundan ayrılıp içeriğin üstüne çıkıyordu. Artık yer daralınca kısa adlarla (L M H X Max) model düğmesinin yanında kalır; yine sığmazsa kutunun üst kenarına oturur.", "en": "The effort strip left the message box and floated over content when the side panel widened. It now stays beside the model button with short labels (L M H X Max); if that still does not fit, it sits on the box's top edge."}, {"k": "duzeldi", "tr": "Sohbetler sayfasında durum süzgeci ile arama kutusu sürekli yer değiştiriyordu. Sıra sabit: süzgeç üstte, arama altta.", "en": "On the Chats page the status filter and the search box kept swapping places. Order is fixed: filter on top, search below."}]},
+    {"s": "2612-12b", "t": "2026-12-12", "m": [{"k": "degisti", "tr": "Tanı raporu yükleme hatası izinin saklanan kayıtlarının hepsini gösterir: son 30 olay ve son 15 uyarı alanı yazısı (önceden 8 ve 6).", "en": "The Diagnostics report shows every stored load-error entry: the last 30 events and the last 15 alert-area texts (was 8 and 6)."}]},
+    {"s": "2612-12a", "t": "2026-12-12", "m": [{"k": "duzeldi", "tr": "Yeni Sohbetler sayfasında (claude.ai/chats, artık Your library) durum çipi, sönüklük, biçim rozeti, durum süzgeci ve satır düğmeleri yeniden çalışır.", "n": "claude.ai sayfayı yeniledi: başlık artık satır bağlantısının içinde.", "en": "On the new Chats page (claude.ai/chats, now Your library) status chips, dimming, format badge, status filter and row buttons work again.", "w": "claude.ai rebuilt the page: the title now sits inside the row link."}, {"k": "duzeldi", "tr": "Proje etiketi yine başlığın solunda; claude.ai'nin alt satırdaki proje adı gizlenir.", "en": "Project tag is on the left of the title again; claude.ai's own project name on the second line is hidden."}, {"k": "duzeldi", "tr": "Başlıkta arama kutusu tablonun önüne oturur; arama yalnız başlıkta yapılır (proje adı ve 'Updated' yazısı sayılmaz).", "en": "The title search box sits before the table; search matches the title only (not the project name or 'Updated')."}]},
     {"s": "2612-05e", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Recipe / Tarifler projesi altın zemin siyah yazı. Diğer projelerin renkleri artık mavi, kırmızı, altın ve pembe tonlarını kullanmaz.", "en": "Recipe / Tarifler project: gold with black text. Other projects no longer use blue, red, gold or pink tones."}]},
     {"s": "2612-05d", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Proje etiketi varsayılan renkleri: ZMASH siyah zemin altın kalın yazı, AALabs mavi zemin beyaz yazı, UYAP kırmızı zemin beyaz yazı, Olympos beyaz zemin kırmızı yazı, GRK ile başlayan projeler pembe tonları.", "en": "Project tag default colours: ZMASH black with bold gold text, AALabs blue with white text, UYAP red with white text, Olympos white with red text, projects starting with GRK in shades of pink."}]},
     {"s": "2612-05c", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Yükleme hatası izi: konsol hatalarının hangi dosyadan çıktığı (dosya, satır, yığın) Tanı raporunda yazar.", "en": "Load error trace: the Diagnostics report shows which file each console error came from (file, line, stack)."}]},
@@ -9889,7 +9916,7 @@
       return {
         tamam: true,
         metin: _f('{0} uyarı, {1} olay kayıtlı', uyarilar.length, olaylar.length) + ' · ' + sonuc,
-        ayrinti: (() => { const il = ayarOku('yuklemeIziIleti', []); return (Array.isArray(il) && il.length ? [_('uyarı alanı yazıları') + ':'].concat(il.slice(-6).reverse().map(o => '  ' + saat(o.t) + ' · ' + o.metin)) : []); })().concat(olaylar.filter(o => o.tur !== 'uyari' || uyarilar.includes(o)).slice(-8).reverse().map(o => saat(o.t) + ' · ' + o.tur + ' · ' + o.metin + (o.etiket ? ' · ' + _('betik etiketi') + ': ' + o.etiket : '') +
+        ayrinti: (() => { const il = ayarOku('yuklemeIziIleti', []); return (Array.isArray(il) && il.length ? [_('uyarı alanı yazıları') + ':'].concat(il.slice(-15).reverse().map(o => '  ' + saat(o.t) + ' · ' + o.metin)) : []); })().concat(olaylar.filter(o => o.tur !== 'uyari' || uyarilar.includes(o)).slice(-30).reverse().map(o => saat(o.t) + ' · ' + o.tur + ' · ' + o.metin + (o.etiket ? ' · ' + _('betik etiketi') + ': ' + o.etiket : '') +
           (o.tur === 'uyari' ? ' · ' + _f('sayfa {0} dk açık', o.yas) + ' · ' + _f('sayfa sürümü {0}', o.surum || '?') +
             ' · ' + _f('sunucu sürümü {0}', o.yeniSurum || '?') + ' · ' + _f('son 10 dk dosya hatası {0}', o.dosyaHatasi) +
             ' · ' + (o.cevrimici ? _('çevrimiçi') : _('çevrimdışı')) + (o.gizli ? ' · ' + _('sekme arka plandaydı') : '') +
