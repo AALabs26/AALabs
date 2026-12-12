@@ -3,7 +3,7 @@
 // @name:tr      Claude Suite
 // @name:en      Claude Suite
 // @namespace    aalabs.claude-suite
-// @version      26.12.5.3
+// @version      26.12.12.1
 // @description  claude.ai için AALabs araç takımı: kullanım göstergesi, proje etiketleri ve filtresi, başlık kodu, mesaj saatleri, şablonlar, komut paleti. Türkçe ve İngilizce; her özellik Ayarlar'dan ayrı açılıp kapanır.
 // @author       AALabs
 // @match        https://claude.ai/*
@@ -47,7 +47,7 @@
 
   const UYGULAMA_ADI = 'Claude Suite';
   const UYGULAMA_ID = 'AALabs.ClaudeSuite';
-  const SURUM = '2612-05c';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
+  const SURUM = '2612-12a';   // görünen sürüm YYMM-DDx; @version aynı sürümün YY.A.G.N karşılığı
   const TEMA_SURUM = '1.8.0';
   const IKON_KODU = 'CLS';
   /* 2611-29b: elle seçilen ikon (F: balon + parıltı). @icon ve sağ alttaki Ayarlar düğmesi aynı çizimi kullanır.
@@ -3824,7 +3824,9 @@
        Doygunluk/açıklık %64/%46: bu değerde on bir tonun hepsi siyah ya da
        beyaz yazıyla en az 5.3:1 kontrast veriyor (WCAG AA eşiği 4.5).
        Yazı rengi sabit bir kurala değil, dolgunun gerçek parlaklığına bakar. */
-    const HUES = [220, 8, 165, 292, 45, 258, 105, 325, 195, 350, 28];
+    /* 2612-05e: ada göre renk alan projelerin tonları (mavi, kırmızı, altın, pembe) bu paletten çıkarıldı;
+       diğer projeler onlara benzemesin. Eski atamalar bir kez sıfırlanır. */
+    const HUES = [165, 292, 105, 195, 28, 258, 135];
     const SAT = 64, LIG = 46;
     const colorCache = new Map();
 
@@ -3848,8 +3850,8 @@
     }
 
     function slotFor(id) {
-      if (!store.hues) store.hues = {};
-      if (store.hues[id] !== undefined) return store.hues[id];
+      if (!store.hues || store.huesSurum !== '2612-05e') { store.hues = {}; store.huesSurum = '2612-05e'; }
+      if (store.hues[id] !== undefined && store.hues[id] < HUES.length) return store.hues[id];
       const used = new Array(HUES.length).fill(0);
       for (const k in store.hues) used[store.hues[k]]++;
       let best = 0;
@@ -3859,7 +3861,28 @@
       return best;
     }
 
+    /* 2612-05d: kullanıcının proje varsayılan renkleri (ada göre, büyük/küçük harf fark etmez).
+       Local AI için LUCAS ikon renkleri bekleniyor; gelene kadar ton paleti kullanılır. */
+    const PEMBE = [330, 340, 318, 350];
+    function adaGore(id) {
+      const ad = String((store.projects[id] && store.projects[id].name) || '').trim();
+      if (!ad) return null;
+      if (/^(recipe|tarif)/i.test(ad)) return { hue: -1, bg: '#d4af37', fg: '#000000', ratio: 9.9 };
+      if (/^zmash/i.test(ad)) return { hue: -1, bg: '#000000', fg: '#d4af37', ratio: 9.9, kalin: true };
+      if (/^aalabs/i.test(ad)) return { hue: -1, bg: '#1f5fbf', fg: '#ffffff', ratio: 6.3 };
+      if (/^uyap/i.test(ad)) return { hue: -1, bg: '#c62828', fg: '#ffffff', ratio: 5.6 };
+      if (/^olympos/i.test(ad)) return { hue: -1, bg: '#ffffff', fg: '#c62828', ratio: 5.6, kenar: '#c62828' };
+      if (/^grk/i.test(ad)) {
+        let h = 0; for (const c of String(id)) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+        const hue = PEMBE[h % PEMBE.length];
+        return { hue, bg: 'rgb(' + hslToRgb(hue, 62, 42).join(',') + ')', fg: '#ffffff', ratio: 5 };
+      }
+      return null;
+    }
+
     function color(id) {
+      const ozel = adaGore(id);
+      if (ozel) return ozel;
       let v = colorCache.get(id);
       if (v) return v;
       const hue = HUES[slotFor(id)];
@@ -3988,6 +4011,9 @@
       return el;
     },
     onListPage() { return /^\/(recents|chats|tasks)/.test(location.pathname); },
+    /* 2612-12a: yeni Sohbetler sayfasında (Your library) başlık bağlantının içinde, [data-row-name] öğesinde;
+       aynı bağlantıda 'Updated …' ve claude.ai'nin proje adı da var. */
+    adKabi(a) { return a && a.querySelector ? a.querySelector('[data-row-name]') : null; },
     onProjectPage() { return /^\/project\//.test(location.pathname); },
     hasList() { return CHATDOM.onListPage() || CHATDOM.onProjectPage(); }
   };
@@ -4053,7 +4079,8 @@
       const first = CHATDOM.listeLinkleri()[0];
       if (!first) return null;
       const row = CHATDOM.rowOf(first);
-      return row ? row.parentElement : null;
+      const p = row ? row.parentElement : null;
+      return p && p.tagName === 'TBODY' ? p.closest('table') : p;   // 2612-12a: şerit tablonun içine değil önüne
     }
 
     function ensure() {
@@ -4151,6 +4178,8 @@
       .${CHIP}.solda{width:112px!important;text-align:center!important;position:relative!important;z-index:2!important;cursor:pointer!important}
       .${CHIP}.solda:hover{filter:brightness(1.08)}
       .${CHIP}.solda:focus-visible{outline:2px solid currentColor!important;outline-offset:2px}
+      /* 2612-12a: rozet soldayken claude.ai'nin alt satırdaki proje adı (ikon + ad) gizlenir; iki kez yazmasın. */
+      a:has([data-row-name] > .${CHIP}.solda) [data-row-name] + span > span:has(> span.truncate[dir="auto"]){display:none!important}
       /* 2612-03a: yeni kenar çubuğunda başlık yazısı blok öğe; rozet alt satıra düşüp alttaki satırın üstüne biniyordu.
          Rozet taşıyan bağlantı yatay dizilir, başlık üç noktayla kısalır. */
       [data-row] > a:has(> .${CHIP}){display:flex!important;align-items:center!important;min-width:0!important}
@@ -4211,12 +4240,16 @@
         chip.title = _('Proje') + ': ' + (p ? p.name : pid);
         chip.style.setProperty('background', s.bg, 'important');
         chip.style.setProperty('color', s.fg, 'important');
+        if (s.kalin) chip.style.setProperty('font-weight', '700', 'important');
+        if (s.kenar) chip.style.setProperty('border', '1px solid ' + s.kenar, 'important');
         return chip;
       }
 
       /* Sohbetler sayfası (2611-14a, maket CLS son: Etiket B · E3): rozet satırın solunda, durum çipi ve
          addan önce; sabit genişlik, hizalı sütun. Tıklayınca projenin sayfası açılır. */
       function solHedef(a) {
+        const rn = CHATDOM.adKabi(a);   // 2612-12a: yeni tablo; rozet başlık kutusunun başına
+        if (rn) { const h = [...rn.children].find(c => !c.classList.contains(CHIP) && !c.classList.contains('cls-liste-arac')); if (h) return h; }
         const kap = a.textContent.trim() ? a : a.parentElement;
         if (!kap) return null;
         const yap = [...kap.querySelectorAll('span,div,p')].filter(e => !e.children.length && (e.textContent || '').trim() &&
@@ -4371,7 +4404,7 @@
           // Kenar çubuğunda durum kelimesi çipe taşınmış olabilir (data-cls-durum): aramada yine bulunur.
           if (n.hasAttribute && n.hasAttribute('data-cls-durum')) out += n.getAttribute('data-cls-durum') + ' ';
           for (const c of n.childNodes) walk(c);
-        })(a);
+        })(CHATDOM.adKabi(a) || a);   // 2612-12a: yalnız başlık; 'Updated …' ve proje adı aramaya girmez
         return out;
       }
 
@@ -8291,6 +8324,8 @@
           e.setAttribute(AT, pid);
           e.style.setProperty('background', c.bg, 'important');
           e.style.setProperty('color', c.fg, 'important');
+          if (c.kalin) e.style.setProperty('font-weight', '700', 'important');
+          if (c.kenar) e.style.setProperty('border', '1px solid ' + c.kenar, 'important');
           e.style.setProperty('padding', '1px 9px', 'important');
           e.style.setProperty('border-radius', '999px', 'important');
           e.style.setProperty('display', 'inline-block', 'important');
@@ -8379,6 +8414,8 @@
       const kapOf = a => (a.textContent.trim() ? a : (a.parentElement || a));
       /* 2611-19f: proje sayfasındaki sohbet listesi de liste sayılır (bağlantı yazıyı kendisi taşır). */
       const projeSatiri = a => CHATDOM.onProjectPage() && !a.closest('nav, aside, [role="navigation"]');
+      /* 2612-12a: yeni Sohbetler sayfası tablo; bağlantı yazıyı kendisi taşır (artık boş örtü değil). */
+      const listeSatiri = a => CHATDOM.onListPage() && !!a.closest('table') && !a.closest('nav, aside, [role="navigation"]');
       function projeListeKabi() {
         if (!CHATDOM.onProjectPage()) return null;
         const l = CHATDOM.listeLinkleri();
@@ -8463,7 +8500,7 @@
         for (const a of CHATDOM.links()) {
           if (a.closest('#claude-usage-hud, .cls-kenar-suz')) continue;
           const id = CHATDOM.idOf(a);
-          const kap = kapOf(a), listede = kap !== a || projeSatiri(a);
+          const kap = kapOf(a), listede = kap !== a || projeSatiri(a) || listeSatiri(a);
           /* 2611-18a: kenar çubuğunda durum ve biçim kaldırıldı (kullanıcı kararı); yalnız Sohbetler sayfası işlenir.
              Önceki sürümden kalan çip, rozet ve sönüklük temizlenir. */
           if (!listede) {
@@ -8473,7 +8510,7 @@
             satirGizle(a, false);
             continue;
           }
-          const e = yaziOgesi(kap, adlar[id]);
+          const e = yaziOgesi(CHATDOM.adKabi(kap) || kap, adlar[id]);
           if (!e) continue;
           const kenarda = !listede && !!(a.closest('nav, aside') || KENAR.solda(a));
           const isaret = listede ? e : a, satir = listede ? (CHATDOM.rowOf(a) || a) : a;
@@ -8526,7 +8563,7 @@
       }
       // Liste sayfasının tablosu: boş örtü bağlantılarının (data-primary) bulunduğu tablo.
       function listeTablosu() {
-        const a = document.querySelector('main a[data-primary][href*="/chat/"], table a[data-primary][href*="/chat/"], table a[data-row-link][href*="/chat/"]');   // 2611-28a: proje sayfası data-row-link
+        const a = document.querySelector('main a[data-primary][href*="/chat/"], table a[data-primary][href*="/chat/"], table a[data-row-link][href*="/chat/"], table tr[data-history-row] a[href*="/chat/"]');   // 2612-12a: yeni tablo   // 2611-28a: proje sayfası data-row-link
         return a ? a.closest('table') : null;
       }
       function listeSeridi() {
@@ -8609,7 +8646,7 @@
         } catch (e) { bildir(_f('Silinemedi ({0}).', String(e && e.message || e)), 'hata'); }
       }
       function aracKur(e, id, d, a) {
-        const yer = (e.closest('.truncate') || e).parentElement;
+        const yer = e.closest('[data-row-name]') || (e.closest('.truncate') || e).parentElement;   // 2612-12a
         if (!yer) return;
         let g = yer.querySelector(':scope > .cls-liste-arac');
         const imza = id + '|' + d + '|' + DIL.aktif() + '|2';
@@ -8649,7 +8686,7 @@
         if (!a) return null;
         let isaret = a.hasAttribute(EKS) ? a : null;
         if (!isaret && !a.textContent.trim() && a.parentElement) isaret = a.parentElement.querySelector('[' + EKS + ']');
-        if (!isaret && projeSatiri(a)) isaret = a.querySelector('[' + EKS + ']');
+        if (!isaret && (projeSatiri(a) || listeSatiri(a))) isaret = a.querySelector('[' + EKS + ']');
         if (!isaret) return null;
         const gen = parseFloat(getComputedStyle(isaret, '::after').width) || 0;
         if (!gen) return null;
@@ -8673,7 +8710,7 @@
       }, true);
       // Rozetin üstünde el imleci (liste sayfasında örtü bağlantısı yüzünden CSS yetmez).
       ctx.on(document, 'mousemove', e => {
-        const a = e.target && e.target.closest && e.target.closest('a[data-primary][href*="/chat/"]');
+        const a = e.target && e.target.closest && e.target.closest('a[data-primary][href*="/chat/"], tr[data-history-row] a[href*="/chat/"]');
         if (!a) return;
         a.style.cursor = rozetAlani(e) ? 'pointer' : '';
       }, true);
@@ -8720,6 +8757,9 @@
   const DEGISIKLIK = (function () {
     const VERI = [
     // @@CHG-BASLA
+    {"s": "2612-12a", "t": "2026-12-12", "m": [{"k": "duzeldi", "tr": "Yeni Sohbetler sayfasında (claude.ai/chats, artık Your library) durum çipi, sönüklük, biçim rozeti, durum süzgeci ve satır düğmeleri yeniden çalışır.", "n": "claude.ai sayfayı yeniledi: başlık artık satır bağlantısının içinde.", "en": "On the new Chats page (claude.ai/chats, now Your library) status chips, dimming, format badge, status filter and row buttons work again.", "w": "claude.ai rebuilt the page: the title now sits inside the row link."}, {"k": "duzeldi", "tr": "Proje etiketi yine başlığın solunda; claude.ai'nin alt satırdaki proje adı gizlenir.", "en": "Project tag is on the left of the title again; claude.ai's own project name on the second line is hidden."}, {"k": "duzeldi", "tr": "Başlıkta arama kutusu tablonun önüne oturur; arama yalnız başlıkta yapılır (proje adı ve 'Updated' yazısı sayılmaz).", "en": "The title search box sits before the table; search matches the title only (not the project name or 'Updated')."}]},
+    {"s": "2612-05e", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Recipe / Tarifler projesi altın zemin siyah yazı. Diğer projelerin renkleri artık mavi, kırmızı, altın ve pembe tonlarını kullanmaz.", "en": "Recipe / Tarifler project: gold with black text. Other projects no longer use blue, red, gold or pink tones."}]},
+    {"s": "2612-05d", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Proje etiketi varsayılan renkleri: ZMASH siyah zemin altın kalın yazı, AALabs mavi zemin beyaz yazı, UYAP kırmızı zemin beyaz yazı, Olympos beyaz zemin kırmızı yazı, GRK ile başlayan projeler pembe tonları.", "en": "Project tag default colours: ZMASH black with bold gold text, AALabs blue with white text, UYAP red with white text, Olympos white with red text, projects starting with GRK in shades of pink."}]},
     {"s": "2612-05c", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Yükleme hatası izi: konsol hatalarının hangi dosyadan çıktığı (dosya, satır, yığın) Tanı raporunda yazar.", "en": "Load error trace: the Diagnostics report shows which file each console error came from (file, line, stack)."}]},
     {"s": "2612-05b", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Yükleme hatası izi: uyarıdan önceki 3 dakikada claude.ai'nin konsola yazdığı hataları ve yakalanmamış hataları Tanı raporuna yazar.", "en": "Load error trace: the Diagnostics report lists console errors and uncaught errors from claude.ai in the 3 minutes before the warning."}]},
     {"s": "2612-05a", "t": "2026-12-05", "m": [{"k": "yeni", "tr": "Yükleme hatası izi: uyarıdan önceki 10 dakikada başarısız olan claude.ai isteklerini (adres, durum kodu) Tanı raporuna yazar.", "en": "Load error trace: the Diagnostics report lists claude.ai requests that failed in the 10 minutes before the warning (address, status code)."}]},
